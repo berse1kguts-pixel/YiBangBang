@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ybb.mes.tenant.dev.mapper.DevProductDevelopmentMapper">
+
+    <!--
+      待审版任务分页：只取未删除、review_status=PENDING 的立项项目。
+      分页由 MyBatis-Plus PaginationInnerInterceptor 依据第一个 IPage 参数自动改写。
+    -->
+    <select id="selectPendingPage" resultType="com.ybb.mes.tenant.dev.model.entity.DevProductDevelopment">
+        SELECT *
+        FROM dev_product_development
+        <where>
+            tenant_id = #{tenantId}
+            AND is_deleted = 0
+            AND review_status = 'PENDING'
+            <if test="developWave != null and developWave != ''">
+                AND develop_wave = #{developWave}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    project_no LIKE CONCAT('%', #{keyword}, '%')
+                    OR project_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR style_no LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY created_time DESC, id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工艺路线 · 展示与编辑界面设计</title>
+<style>
+:root {
+  --sage-900:#1c4a3a; --sage-700:#2c6a51; --sage-500:#4e8c6d; --sage-100:#e7f0ea; --sage-050:#f2f7f3;
+  --selvedge:#a8542a; --stitch:rgba(21,96,66,.30);
+  --warn:#b45309; --warn-bg:#fffbeb;
+  --ink:#0f172a; --ink-2:#334155; --ink-3:#64748b; --line:#dfe7e3; --line-2:#e8eef0;
+  --blue:#165dff; --blue-soft:#eef4ff;
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:34px 26px 70px;background:#eef2f5;color:var(--ink);
+  font-family:"Plus Jakarta Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.page{max-width:1180px;margin:0 auto}
+
+/* 头部 */
+.head{margin-bottom:26px}
+.eyebrow{display:inline-block;font-size:11px;letter-spacing:.18em;font-weight:700;color:var(--sage-700);margin-bottom:9px}
+.head h1{margin:0 0 8px;font-size:25px;letter-spacing:-.02em}
+.head p{margin:0;color:var(--ink-3);font-size:13px;line-height:1.75}
+.head .rule{margin-top:14px;padding:12px 16px;background:#fff;border-left:3px solid var(--sage-500);border-radius:8px;font-size:12.5px;line-height:1.85}
+.head .rule b{color:var(--sage-900)}
+
+/* 分区 */
+.stage{margin-bottom:42px}
+.stage-label{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.stage-label .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+  border-radius:7px;background:var(--sage-900);color:#fff;font-size:11px;font-weight:700;font-family:var(--mono)}
+.stage-label h2{margin:0;font-size:16px;letter-spacing:-.01em}
+.stage-label .hint{font-size:11.5px;color:var(--ink-3);font-weight:400}
+.stage-label .tag{margin-left:auto;padding:3px 10px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:.04em}
+.tag-read{background:var(--sage-100);color:var(--sage-900)}
+.tag-edit{background:#ffe9d6;color:#9a4a12}
+
+/* 通用卡片壳 */
+.shell{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 28px -12px rgba(15,23,42,.14)}
+.shell-bar{display:flex;align-items:center;gap:10px;padding:11px 16px;background:var(--sage-050);border-bottom:1px solid var(--line)}
+.shell-bar .t{font-size:13px;font-weight:700}
+.shell-bar .s{font-size:11px;color:var(--ink-3)}
+.shell-body{padding:16px}
+
+/* ============ 界面 A：只读路线图 ============ */
+.a-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.a-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.a-no{font-family:var(--mono);font-size:15px;font-weight:700}
+.a-name{font-size:13px;font-weight:600;color:var(--ink-2)}
+.a-route{padding:3px 9px;border-radius:5px;background:var(--sage-100);color:var(--sage-900);font-size:11px;font-weight:700}
+.a-actions{display:flex;gap:7px}
+.btn{display:inline-flex;align-items:center;gap:5px;height:29px;padding:0 11px;border-radius:7px;font-size:11.5px;font-weight:600;
+  border:1px solid var(--line);background:#fff;color:var(--ink-2);cursor:pointer}
+.btn:hover{border-color:var(--sage-500)}
+.btn-pri{background:var(--sage-700);border-color:var(--sage-700);color:#fff}
+.btn-edit{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn i{font-style:normal;opacity:.75}
+
+/* 只读流程图 */
+.ro-flow{padding:18px 16px 14px;background:linear-gradient(180deg,#f7faf8 0%,#fff 100%);border:1px solid var(--line-2);border-radius:11px}
+.ro-flow .cap{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ro-flow .cap h4{margin:0;font-size:12px;letter-spacing:.02em}
+.ro-flow .cap .ro{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:var(--sage-700);
+  background:var(--sage-100);padding:3px 8px;border-radius:20px}
+.ro-track{display:flex;flex-wrap:wrap;align-items:center;gap:8px 5px}
+.ro-node{display:flex;align-items:center;gap:7px;padding:7px 11px 7px 8px;background:#fff;
+  border:1px solid var(--line);border-left-width:3px;border-radius:9px;min-width:0}
+.ro-node.cut{border-left-color:#c99a5b;background:#fdfaf5}
+.ro-node.sew{border-left-color:var(--sage-500);background:var(--sage-050)}
+.ro-node.pack{border-left-color:#7d9bb5;background:#f4f8fb}
+.ro-seq{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+  border-radius:50%;font-family:var(--mono);font-size:10px;font-weight:700}
+.cut .ro-seq{background:#f2e3cd;color:#8a5a24}
+.sew .ro-seq{background:var(--sage-100);color:var(--sage-700)}
+.pack .ro-seq{background:#dde8f2;color:#3a5c78}
+.ro-body{min-width:0}
+.ro-name{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.ro-meta{display:flex;gap:6px;margin-top:2px;font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
+.ro-qc{padding:0 4px;font-family:inherit;font-size:8px;font-weight:700;color:#fff;background:#dc2626;border-radius:3px}
+.ro-arrow{position:relative;flex:none;width:18px;height:1.5px;background:var(--stitch)}
+.ro-arrow::after{content:"";position:absolute;right:-1px;top:-3.5px;border-left:6px solid var(--sage-500);
+  border-top:4px solid transparent;border-bottom:4px solid transparent}
+.ro-para{display:flex;flex-direction:column;gap:5px;padding:7px 8px;background:rgba(22,93,255,.05);
+  border:1.5px dashed var(--blue);border-radius:10px}
+.ro-para::before{content:"并行";align-self:flex-start;padding:1px 6px;font-size:8.5px;font-weight:700;
+  letter-spacing:.08em;color:var(--blue);background:#e0ebff;border-radius:3px}
+
+/* 只读工序表 */
+.ro-table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:14px}
+.ro-table th{padding:8px 10px;font-size:10px;font-weight:700;letter-spacing:.04em;text-align:left;
+  color:var(--ink-3);background:var(--sage-050);border-bottom:1px solid var(--line-2)}
+.ro-table td{padding:8px 10px;border-bottom:1px solid var(--line-2);color:var(--ink-2)}
+.ro-table tr:last-child td{border-bottom:none}
+.ro-table .c{text-align:center}
+.ro-table .mono{font-family:var(--mono);font-size:11px}
+.ro-table .money{font-family:var(--mono);font-weight:700;color:var(--sage-700)}
+.chip{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700}
+.chip-cut{background:#f2e3cd;color:#8a5a24}
+.chip-sew{background:var(--sage-100);color:var(--sage-900)}
+.chip-pack{background:#dde8f2;color:#3a5c78}
+.qc-dot{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;
+  border-radius:50%;font-size:9px;font-weight:700}
+.qc-on{background:#fee2e2;color:#dc2626}
+.qc-off{background:#f1f5f9;color:#cbd5e1}
+
+/* ============ 界面 B：编辑页 ============ */
+.ed{display:grid;grid-template-columns:210px minmax(0,1fr) 232px;gap:0;min-height:520px}
+.ed-left{border-right:1px solid var(--line);background:#fbfcfd}
+.ed-right{border-left:1px solid var(--line);background:#fbfcfd}
+.ed-mid{background:
+  radial-gradient(circle,#d8e2dc 1px,transparent 1px) 0 0/16px 16px,#f6f9f7}
+.ed-pane{padding:12px 12px 16px}
+.ed-pane h5{margin:0 0 9px;font-size:11px;letter-spacing:.05em;color:var(--ink-3)}
+.ed-search{height:28px;padding:0 9px;border:1px solid var(--line);border-radius:7px;font-size:11px;
+  color:var(--ink-3);background:#fff;margin-bottom:11px;display:flex;align-items:center}
+.ed-cat{margin-bottom:11px}
+.ed-cat-h{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border-radius:6px;
+  font-size:11px;font-weight:700;cursor:pointer}
+.ed-cat-h.cut{background:#f2e3cd;color:#8a5a24}
+.ed-cat-h.sew{background:var(--sage-100);color:var(--sage-900}
+.ed-cat-h.pack{background:#dde8f2;color:#3a5c78}
+.ed-cat-h .n{font-family:var(--mono);font-size:10px;opacity:.75}
+.ed-item{margin-top:5px;padding:7px 9px;background:#fff;border:1px solid var(--line);border-radius:7px;
+  font-size:11px;display:flex;align-items:center;gap:6px;cursor:grab}
+.ed-item .grip{color:#c3cdd4;letter-spacing:-2px;font-size:12px}
+.ed-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-item .h{font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
+.ed-item:hover{border-color:var(--sage-500)}
+
+/* 画布 */
+.ed-mid-top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;
+  background:#fff;border-bottom:1px solid var(--line)}
+.ed-mid-top .l{display:flex;align-items:center;gap:8px;font-size:11.5px}
+.ed-mid-top .r{display:flex;gap:7px}
+.ed-canvas{padding:20px 18px;min-height:392px;overflow:auto}
+.ed-flow{display:flex !important;flex-wrap:wrap !important;align-items:center;gap:9px 5px}
+.ed-node{position:relative !important;width:180px !important;flex:none !important;padding:9px 11px 9px 9px;background:#fff;
+  border:1px solid var(--line);border-left-width:3px;border-radius:9px;box-shadow:0 2px 8px -3px rgba(15,23,42,.12)}
+.ed-node.cut{border-left-color:#c99a5b}
+.ed-node.sew{border-left-color:var(--sage-500)}
+.ed-node.pack{border-left-color:#7d9bb5}
+.ed-node.sel{border-color:var(--blue);box-shadow:0 0 0 2px rgba(22,93,255,.18)}
+.ed-node .top{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.ed-node .step{padding:1px 6px;border-radius:4px;font-family:var(--mono);font-size:9px;font-weight:700;
+  background:var(--blue);color:#fff}
+.ed-node .cat{padding:1px 5px;border-radius:4px;font-size:8.5px;font-weight:700}
+.ed-node .qc{margin-left:auto;font-size:8px;font-weight:700;padding:1px 4px;border-radius:3px}
+.qc-y{background:#fee2e2;color:#dc2626}
+.qc-n{background:#f1f5f9;color:#94a3b8}
+.ed-node .nm{font-size:11.5px;font-weight:600;line-height:1.35}
+.ed-node .foot{display:flex;gap:9px;margin-top:6px;font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
+.ed-node .foot b{color:var(--sage-700);font-weight:700}
+.ed-node .ops{position:absolute;top:6px;right:6px;display:none;gap:3px}
+.ed-node:hover .ops{display:flex}
+.ed-op{width:18px;height:18px;border-radius:4px;background:#f1f5f9;color:var(--ink-3);
+  display:inline-flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer}
+.ed-op.danger{background:#fee2e2;color:#dc2626}
+
+.ed-para{display:flex;align-items:stretch;padding:9px 10px 9px 4px;background:rgba(22,93,255,.05);
+  border:1.5px dashed var(--blue);border-radius:11px}
+.ed-para .lbl{writing-mode:vertical-rl;font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--blue);
+  background:#e0ebff;padding:3px 2px;border-radius:3px;margin-right:6px}
+.ed-para .fork{flex:none;width:26px;display:flex;align-items:center}
+.ed-para .col{display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
+.ed-para .add{margin-top:6px;padding:7px;border:1.5px dashed var(--blue);border-radius:7px;
+  text-align:center;font-size:10.5px;color:var(--blue);cursor:pointer}
+.ed-para .add:hover{background:#eaf1ff}
+
+.ed-arrow{position:relative;flex:none;width:20px;height:1.5px;background:var(--stitch)}
+.ed-arrow::after{content:"";position:absolute;right:-1px;top:-3.5px;border-left:6px solid var(--sage-500);
+  border-top:4px solid transparent;border-bottom:4px solid transparent}
+.ed-add{width:118px;padding:16px 8px;border:1.5px dashed var(--sage-500);border-radius:10px;
+  text-align:center;color:var(--sage-700);cursor:pointer;background:transparent}
+.ed-add:hover{background:var(--sage-050)}
+.ed-add .plus{width:26px;height:26px;margin:0 auto 5px;border-radius:50%;background:var(--sage-100);
+  display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--sage-700)}
+.ed-add .t{font-size:11px;font-weight:700}
+.ed-add .s{font-size:9px;color:var(--ink-3);margin-top:2px}
+
+/* 右侧属性 */
+.field{margin-bottom:10px}
+.field label{display:block;font-size:10px;letter-spacing:.03em;color:var(--ink-3);margin-bottom:4px}
+.field .inp{height:29px;padding:0 9px;border:1px solid var(--line);border-radius:7px;background:#fff;
+  display:flex;align-items:center;font-size:11.5px}
+.field .inp.mono{font-family:var(--mono)}
+.field .row{display:flex;gap:8px}
+.field .row>div{flex:1}
+.tog{display:inline-flex;align-items:center;gap:6px;font-size:11px}
+.tog .sw{width:30px;height:17px;border-radius:20px;background:var(--sage-500);position:relative}
+.tog .sw::after{content:"";position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.tip{margin-top:12px;padding:9px 10px;border-radius:8px;background:var(--sage-050);
+  border:1px solid var(--line-2);font-size:10.5px;line-height:1.7;color:var(--ink-3)}
+.tip b{color:var(--sage-900)}
+
+/* 说明表 */
+.spec{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.spec table{width:100%;border-collapse:collapse;font-size:12px}
+.spec th,.spec td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line-2);vertical-align:top}
+.spec th{background:var(--sage-050);font-size:10.5px;letter-spacing:.03em}
+.spec tr:last-child td{border-bottom:none}
+.spec code{font-family:var(--mono);font-size:11px;color:var(--sage-700);background:var(--sage-050);
+  padding:1px 5px;border-radius:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.note{background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px 16px}
+.note h5{margin:0 0 7px;font-size:12px}
+.note p{margin:0;font-size:11.5px;line-height:1.85;color:var(--ink-3)}
+.note p b{color:var(--ink-2)}
+@media(max-width:900px){.ed{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="head">
+    <div class="eyebrow">ROUTING · VIEW / EDIT</div>
+    <h1>工艺路线界面设计：展示与编辑分离</h1>
+    <p>当前工艺路线弹窗既做展示又做编辑，画布塞在 BOM 弹窗里既挤又容易误操作。本设计把两件事拆开：</p>
+    <div class="rule">
+      <b>定位分工</b>：BOM 弹窗只<b>展示已配置的路线图</b>（只读，看懂就行）；真正<b>编辑路线</b>时跳转独立页面（全屏三栏画布）。
+      左侧工序字典库拖入，中间画布连线/分叉，右侧改属性 —— 这是工业 MES 编辑器的常规布局，也贴合现有 <code>parallelGroup</code> / <code>stepSeq</code> 数据结构。
+      <br><b>菜单入口</b>：侧边栏「基础数据 › <b>工艺路线</b>」直接进<b>工序专门编辑页</b>（列表选路线 → 进画布编辑），不再是一个普通的列表页。
+    </div>
+  </header>
+
+  <!-- 界面 A -->
+  <section class="stage">
+    <div class="stage-label">
+      <span class="num">A</span>
+      <h2>BOM 弹窗 · 路线展示</h2>
+      <span class="hint">/ 只读，不编辑；点「编辑路线」才进编辑页</span>
+      <span class="tag tag-read">READ ONLY</span>
+    </div>
+
+    <div class="shell">
+      <div class="shell-bar">
+        <span class="t">工艺路线 · BOM00006</span>
+        <span class="s">重磅260g纯棉圆领短袖T恤</span>
+      </div>
+      <div class="shell-body">
+
+        <div class="a-head">
+          <div class="a-title">
+            <span class="a-no">BOM00006</span>
+            <span class="a-name">重磅260g纯棉圆领短袖T恤</span>
+            <span class="a-route">短袖T恤标准缝制流水 · 8 道</span>
+          </div>
+          <div class="a-actions">
+            <span class="btn"><i>⚙</i>工序字典库</span>
+            <span class="btn"><i>⇄</i>更换路线</span>
+            <span class="btn btn-edit"><i>✎</i>编辑路线</span>
+          </div>
+        </div>
+
+        <!-- 只读路线图 -->
+        <div class="ro-flow">
+          <div class="cap">
+            <h4>工艺流程图</h4>
+            <span class="ro">● 只读 · 如需调整请进入编辑页</span>
+          </div>
+          <div class="ro-track">
+            <div class="ro-node cut"><span class="ro-seq">1</span><div class="ro-body">
+              <div class="ro-name">裁床拉布与主料裁剪</div>
+              <div class="ro-meta"><span>180s</span><span>¥1.20</span><span class="ro-qc">QC</span></div>
+            </div></div>
+            <div class="ro-arrow"></div>
+            <div class="ro-node sew"><span class="ro-seq">2</span><div class="ro-body">
+              <div class="ro-name">领口罗纹与主标拼缝</div>
+              <div class="ro-meta"><span>120s</span><span>¥0.80</span></div>
+            </div></div>
+            <div class="ro-arrow"></div>
+
+            <div class="ro-para">
+              <div class="ro-node sew"><span class="ro-seq">3</span><div class="ro-body">
+                <div class="ro-name">前后片肩缝拼接与压线</div>
+                <div class="ro-meta"><span>150s</span><span>¥0.95</span></div>
+              </div></div>
+              <div class="ro-node sew"><span class="ro-seq">4</span><div class="ro-body">
+                <div class="ro-name">袖片缝合与袖口卷边</div>
+                <div class="ro-meta"><span>200s</span><span>¥1.30</span></div>
+              </div></div>
+            </div>
+
+            <div class="ro-arrow"></div>
+            <div class="ro-node sew"><span class="ro-seq">5</span><div class="ro-body">
+              <div class="ro-name">大身侧缝合体拼缝</div>
+              <div class="ro-meta"><span>180s</span><span>¥1.10</span></div>
+            </div></div>
+            <div class="ro-arrow"></div>
+            <div class="ro-node sew"><span class="ro-seq">6</span><div class="ro-body">
+              <div class="ro-name">下摆双针卷边与锁边</div>
+              <div class="ro-meta"><span>140s</span><span>¥0.90</span></div>
+            </div></div>
+            <div class="ro-arrow"></div>
+            <div class="ro-node pack"><span class="ro-seq">7</span><div class="ro-body">
+              <div class="ro-name">成衣大身立体整烫</div>
+              <div class="ro-meta"><span>120s</span><span>¥0.75</span></div>
+            </div></div>
+            <div class="ro-arrow"></div>
+            <div class="ro-node pack"><span class="ro-seq">8</span><div class="ro-body">
+              <div class="ro-name">线头修剪与终检包装</div>
+              <div class="ro-meta"><span>160s</span><span>¥0.90</span><span class="ro-qc">QC</span></div>
+            </div></div>
+          </div>
+        </div>
+
+        <!-- 只读工序表 -->
+        <table class="ro-table">
+          <thead>
+            <tr>
+              <th style="width:48px" class="c">序号</th>
+              <th style="width:74px" class="c">大类</th>
+              <th style="width:86px">工序编码</th>
+              <th>工序名称</th>
+              <th style="width:92px" class="c">标准工时</th>
+              <th style="width:96px" class="c">计件工价</th>
+              <th style="width:64px" class="c">质控点</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="c mono">1</td><td class="c"><span class="chip chip-cut">裁剪</span></td>
+              <td class="mono">CUT_MAIN</td><td>裁床拉布与主料裁剪</td>
+              <td class="c mono">180 秒</td><td class="c money">¥ 1.2000</td>
+              <td class="c"><span class="qc-dot qc-on">QC</span></td></tr>
+            <tr><td class="c mono">2</td><td class="c"><span class="chip chip-sew">缝制</span></td>
+              <td class="mono">SEW_COLLAR</td><td>领口罗纹与主标拼缝</td>
+              <td class="c mono">120 秒</td><td class="c money">¥ 0.8000</td>
+              <td class="c"><span class="qc-dot qc-off">·</span></td></tr>
+            <tr><td class="c mono">3</td><td class="c"><span class="chip chip-sew">缝制</span></td>
+              <td class="mono">SEW_SHOULDER</td><td>前后片肩缝拼接与压线</td>
+              <td class="c mono">150 秒</td><td class="c money">¥ 0.9500</td>
+              <td class="c"><span class="qc-dot qc-off">·</span></td></tr>
+            <tr><td class="c mono">4</td><td class="c"><span class="chip chip-sew">缝制</span></td>
+              <td class="mono">SEW_SLEEVE</td><td>袖片缝合与袖口卷边</td>
+              <td class="c mono">200 秒</td><td class="c money">¥ 1.3000</td>
+              <td class="c"><span class="qc-dot qc-off">·</span></td></tr>
+            <tr><td class="c mono">5</td><td class="c"><span class="chip chip-sew">缝制</span></td>
+              <td class="mono">SEW_BODY</td><td>大身侧缝合体拼缝</td>
+              <td class="c mono">180 秒</td><td class="c money">¥ 1.1000</td>
+              <td class="c"><span class="qc-dot qc-off">·</span></td></tr>
+            <tr><td class="c mono">6</td><td class="c"><span class="chip chip-sew">缝制</span></td>
+              <td class="mono">SEW_HEM</td><td>下摆双针卷边与锁边</td>
+              <td class="c mono">140 秒</td><td class="c money">¥ 0.9000</td>
+              <td class="c"><span class="qc-dot qc-off">·</span></td></tr>
+            <tr><td class="c mono">7</td><td class="c"><span class="chip chip-pack">包装</span></td>
+              <td class="mono">PACK_IRON</td><td>成衣大身立体整烫</td>
+              <td class="c mono">120 秒</td><td class="c money">¥ 0.7500</td>
+              <td class="c"><span class="qc-dot qc-off">·</span></td></tr>
+            <tr><td class="c mono">8</td><td class="c"><span class="chip chip-pack">包装</span></td>
+              <td class="mono">PACK_FINAL</td><td>线头修剪与终检包装</td>
+              <td class="c mono">160 秒</td><td class="c money">¥ 0.9000</td>
+              <td class="c"><span class="qc-dot qc-on">QC</span></td></tr>
+          </tbody>
+        </table>
+
+      </div>
+    </div>
+    <div class="note" style="margin-top:12px">
+      <p><b>只读态拿掉的东西</b>：节点上的编辑/删除/调序按钮、连线上的插入按钮、工时工价输入框、保存按钮 —— 全部不可见。
+      保留「工序字典库」「更换路线」「编辑路线」三个入口。<b>并行分支只做展示</b>（虚线框 + 上下并排），不再显示「新增并行分支」。</p>
+    </div>
+  </section>
+
+  <!-- 界面 B -->
+  <section class="stage">
+    <div class="stage-label">
+      <span class="num">B</span>
+      <h2>工艺路线编辑页（独立页面）</h2>
+      <span class="hint">/ 三栏：工序库 · 画布 · 属性</span>
+      <span class="tag tag-edit">EDIT MODE</span>
+    </div>
+
+    <div class="shell">
+      <div class="shell-bar">
+        <span class="t">编辑工艺路线 · 短袖T恤标准缝制流水</span>
+        <span class="s">BOM00006 · 重磅260g纯棉圆领短袖T恤</span>
+      </div>
+
+      <div class="ed">
+        <!-- 左：工序字典库 -->
+        <aside class="ed-left">
+          <div class="ed-pane">
+            <h5>工序字典库</h5>
+            <div class="ed-search">搜索工序名称 / 编码</div>
+
+            <div class="ed-cat">
+              <div class="ed-cat-h cut"><span>裁剪</span><span class="n">2</span></div>
+              <div class="ed-item"><span class="grip">⋮⋮</span><span class="nm">裁床拉布与主料裁剪</span><span class="h">180s</span></div>
+              <div class="ed-item"><span class="grip">⋮⋮</span><span class="nm">裁片编号与配片</span><span class="h">90s</span></div>
+            </div>
+
+            <div class="ed-cat">
+              <div class="ed-cat-h sew"><span>缝制</span><span class="n">5</span></div>
+              <div class="ed-item"><span class="grip">⋮⋮</span><span class="nm">领口罗纹与主标拼缝</span><span class="h">120s</span></div>
+              <div class="ed-item"><span class="grip">⋮⋮</span><span class="nm">前后片肩缝拼接与压线</span><span class="h">150s</span></div>
+              <div class="ed-item"><span class="grip">⋮⋮</span><span class="nm">袖片缝合与袖口卷边</span><span class="h">200s</span></div>
+              <div class="ed-item"><span class="grip">⋮⋮</span><span class="nm">大身侧缝合体拼缝</span><span class="h">180s</span></div>
+              <div class="ed-item"><span class="grip">⋮⋮</span><span class="nm">下摆双针卷边与锁边</span><span class="h">140s</span></div>
+            </div>
+
+            <div class="ed-cat">
+              <div class="ed-cat-h pack"><span>包装</span><span class="n">2</span></div>
+              <div class="ed-item"><span class="grip">⋮⋮</span><span class="nm">成衣大身立体整烫</span><span class="h">120s</span></div>
+              <div class="ed-item"><span class="grip">⋮⋮</span><span class="nm">线头修剪与终检包装</span><span class="h">160s</span></div>
+            </div>
+            <div class="tip"><b>拖拽</b>左侧工序到画布任意位置插入；<b>双击</b>追加到末尾。</div>
+          </div>
+        </aside>
+
+        <!-- 中：画布 -->
+        <main class="ed-mid">
+          <div class="ed-mid-top">
+            <div class="l">
+              <span class="btn"><i>⟲</i>撤销</span>
+              <span class="btn"><i>⟳</i>重做</span>
+              <span class="btn"><i>−</i></span>
+              <span class="btn"><i>+</i></span>
+            </div>
+            <div class="r">
+              <span class="btn"><i>⚙</i>工序字典库</span>
+              <span class="btn"><i>⇄</i>更换路线</span>
+              <span class="btn btn-pri"><i>✓</i>保存路线</span>
+            </div>
+          </div>
+
+          <div class="ed-canvas">
+            <div class="ed-flow">
+              <div class="ed-node cut">
+                <div class="top"><span class="step">STEP 01</span><span class="cat chip-cut">裁剪</span>
+                  <span class="qc qc-y">QC</span></div>
+                <div class="nm">裁床拉布与主料裁剪</div>
+                <div class="foot"><span>工时 <b>180</b> 秒</span><span>工价 <b>¥1.20</b></span></div>
+                <div class="ops"><span class="ed-op">✎</span><span class="ed-op">⇕</span><span class="ed-op danger">✕</span></div>
+              </div>
+              <div class="ed-arrow"></div>
+
+              <div class="ed-node sew sel">
+                <div class="top"><span class="step">STEP 02</span><span class="cat chip-sew">缝制</span>
+                  <span class="qc qc-n">普通</span></div>
+                <div class="nm">领口罗纹与主标拼缝</div>
+                <div class="foot"><span>工时 <b>120</b> 秒</span><span>工价 <b>¥0.80</b></span></div>
+                <div class="ops"><span class="ed-op">✎</span><span class="ed-op">⇕</span><span class="ed-op danger">✕</span></div>
+              </div>
+              <div class="ed-arrow"></div>
+
+              <div class="ed-para">
+                <div class="lbl">并行</div>
+                <div class="fork">
+                  <svg width="26" height="150" viewBox="0 0 26 150">
+                    <line x1="0" y1="75" x2="26" y2="40" stroke="#165dff" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <line x1="0" y1="75" x2="26" y2="110" stroke="#165dff" stroke-width="1.5" stroke-dasharray="4 2"/>
+                  </svg>
+                </div>
+                <div class="col">
+                  <div class="ed-node sew">
+                    <div class="top"><span class="step">STEP 03</span><span class="cat chip-sew">缝制</span>
+                      <span class="qc qc-n">普通</span></div>
+                    <div class="nm">前后片肩缝拼接与压线</div>
+                    <div class="foot"><span>工时 <b>150</b> 秒</span><span>工价 <b>¥0.95</b></span></div>
+                    <div class="ops"><span class="ed-op">✎</span><span class="ed-op danger">✕</span></div>
+                  </div>
+                  <div class="ed-node sew">
+                    <div class="top"><span class="step">STEP 04</span><span class="cat chip-sew">缝制</span>
+                      <span class="qc qc-n">普通</span></div>
+                    <div class="nm">袖片缝合与袖口卷边</div>
+                    <div class="foot"><span>工时 <b>200</b> 秒</span><span>工价 <b>¥1.30</b></span></div>
+                    <div class="ops"><span class="ed-op">✎</span><span class="ed-op danger">✕</span></div>
+                  </div>
+                  <div class="add">＋ 新增并行分支</div>
+                </div>
+              </div>
+
+              <div class="ed-arrow"></div>
+              <div class="ed-node sew">
+                <div class="top"><span class="step">STEP 05</span><span class="cat chip-sew">缝制</span>
+                  <span class="qc qc-n">普通</span></div>
+                <div class="nm">大身侧缝合体拼缝</div>
+                <div class="foot"><span>工时 <b>180</b> 秒</span><span>工价 <b>¥1.10</b></span></div>
+                <div class="ops"><span class="ed-op">✎</span><span class="ed-op">⇕</span><span class="ed-op danger">✕</span></div>
+              </div>
+              <div class="ed-arrow"></div>
+
+              <div class="ed-add">
+                <div class="plus">＋</div>
+                <div class="t">追加工序</div>
+                <div class="s">从字典库挑选</div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- 右：属性面板 -->
+        <aside class="ed-right">
+          <div class="ed-pane">
+            <h5>节点属性 · STEP 02</h5>
+            <div class="field">
+              <label>工序编码</label>
+              <div class="inp mono">SEW_COLLAR</div>
+            </div>
+            <div class="field">
+              <label>工序名称</label>
+              <div class="inp">领口罗纹与主标拼缝</div>
+            </div>
+            <div class="field row">
+              <div>
+                <label>标准工时（秒）</label>
+                <div class="inp mono">120</div>
+              </div>
+              <div>
+                <label>计件工价（元/件）</label>
+                <div class="inp mono">0.80</div>
+              </div>
+            </div>
+            <div class="field">
+              <label>所属大类</label>
+              <div class="inp"><span class="chip chip-sew">缝制</span></div>
+            </div>
+            <div class="field">
+              <label>质控点</label>
+              <div class="tog"><span class="sw"></span>工序结束需质检</div>
+            </div>
+            <div class="field">
+              <label>并行组</label>
+              <div class="inp">无（顺序节点）</div>
+            </div>
+            <div class="field">
+              <label>备注</label>
+              <div class="inp" style="height:52px;align-items:flex-start;padding-top:7px;color:#94a3b8">选填</div>
+            </div>
+            <div class="tip">
+              <b>并行操作</b>：选中节点后点「与下一道并行」合并成组；组内可「新增并行分支」，或把某分支「脱离并行组」。
+              保存时写入 <code>md_routing_step.parallel_group</code>。
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 设计说明 -->
+  <section class="stage">
+    <div class="stage-label"><span class="num">C</span><h2>设计说明与数据映射</h2></div>
+
+    <div class="spec">
+      <table>
+        <thead>
+          <tr><th style="width:150px">界面元素</th><th style="width:230px">对应数据</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>节点（STEP 卡片）</td><td><code>md_routing_step</code> 一行</td>
+            <td>工序号、编码、名称、标准工时、计件工价、质控点、备注，全部可编辑</td></tr>
+          <tr><td>大类色条 / 标签</td><td><code>categoryName</code>（<code>categoryId</code>）</td>
+            <td>裁剪=赭、缝制=绿、包装=蓝；来自工序字典 <code>md_process_category</code></td></tr>
+          <tr><td>横向箭头</td><td><code>stepSeq</code> 顺序</td>
+            <td>顺序节点按 <code>step_seq</code> 递增连接</td></tr>
+          <tr><td>并行虚线框</td><td><code>parallel_group</code> 相同值</td>
+            <td>同组步骤纵向并排、左侧 SVG 分叉线；<code>null</code> 表示顺序节点</td></tr>
+          <tr><td>左侧工序字典库</td><td><code>md_process</code> + <code>md_process_category</code></td>
+            <td>只读字典，拖拽即按字典默认值创建新节点</td></tr>
+          <tr><td>右侧属性面板</td><td>选中节点的 <code>md_routing_step</code> 字段</td>
+            <td>改动实时回写画布节点；计件工价仍按角色控制是否可见</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid2">
+      <div class="note">
+        <h5>为什么展示和编辑分开</h5>
+        <p>画布编辑器（拖拽、连线、并行分叉、撤销重做）是<b>重交互</b>场景，塞在 BOM 弹窗里有三个问题：
+        ① 空间不够，节点挤在一起看不清并行关系；② 容易误点改动；③ 看路线的人和改路线的人不是同一拨。
+        所以弹窗只读展示，编辑走独立页。</p>
+      </div>
+      <div class="note">
+        <h5>进入编辑页的两种方式</h5>
+        <p>① BOM 弹窗右上角「编辑路线」；② 工艺路线菜单直接进（可选路线）。
+        编辑页全屏三栏，<b>保存后回到弹窗</b>刷新路线图；不保存则提示未保存并返回。
+        建议路由 <code>/app/master/routing-studio?routingId=xx</code>，可刷新恢复。</p>
+      </div>
+      <div class="note">
+        <h5>并行分支的交互</h5>
+        <p>节点 hover 出现操作条：编辑 / 调序 / 删除；另有「与下一道并行」合并成组。
+        组内虚线框顶部「新增并行分支」追加分支；分支节点可「脱离并行组」。
+        分叉线用 SVG 从一个点分到各分支，汇合后再接顺序节点。</p>
+      </div>
+      <div class="note">
+        <h5>与现有代码的衔接</h5>
+        <p>现有 <code>flowSegments</code> 分段逻辑、<code>parallel_group</code> 字段、
+        <code>ungroupParallelStep</code> / <code>groupParallelStep</code> 都可复用，
+        只是把编辑能力从弹窗迁到独立页，弹窗改成只读渲染（复用 <code>flow-track</code> 样式）。</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

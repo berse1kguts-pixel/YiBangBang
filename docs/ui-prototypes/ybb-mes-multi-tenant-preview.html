@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>衣帮帮 · 制衣 MES - 清新日常生动版原型</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f5f7fb;
+      --bg-surface: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --primary: #3b82f6;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #10b981;
+      --success-soft: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-soft: #fffbeb;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    /* 现代日常 SaaS 风格菜单（告别纯黑刻板，明亮亲切） */
+    .ybb-menu-item {
+      display: flex;
+      align-items: center;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 3px;
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .ybb-menu-item:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+      transform: translateX(2px);
+    }
+    .ybb-menu-item.is-active {
+      background: #eff6ff !important;
+      color: #2563eb !important;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.08);
+    }
+    .ybb-menu-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 10px;
+      flex-shrink: 0;
+      transition: transform 0.18s;
+    }
+    .ybb-menu-item:hover .ybb-menu-icon {
+      transform: scale(1.1);
+    }
+
+    /* Core 抽屉：日常化温润分块卡片 */
+    .core-card-daily {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    }
+    .core-card-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .core-bar {
+      width: 4px;
+      height: 14px;
+      border-radius: 2px;
+      margin-right: 8px;
+    }
+    .core-bar--blue { background: #3b82f6; }
+    .core-bar--purple { background: #8b5cf6; }
+    .core-bar--green { background: #10b981; }
+
+    /* 连体编码生成器 */
+    .core-code-box {
+      display: flex;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      transition: all 0.15s;
+    }
+    .core-code-box:focus-within {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+    .core-code-input {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      outline: none;
+      font-family: monospace;
+      font-size: 13px;
+      color: #1e293b;
+      background: #ffffff;
+    }
+    .core-code-btn {
+      background: #f8fafc;
+      border: none;
+      border-left: 1px solid #e2e8f0;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563eb;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      transition: background 0.15s;
+    }
+    .core-code-btn:hover {
+      background: #eff6ff;
+    }
+
+    /* 状态大字开关胶囊 */
+    .switch-capsule {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+    .switch-status-text {
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+    .switch-status-text.on { color: #10b981; }
+    .switch-status-text.off { color: #94a3b8; }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden text-sm">
+
+  <!-- ========================================================================= -->
+  <!-- 顶栏 Header：清爽明亮白底 + 灵动微阴影，彻底告别沉重工业黑 -->
+  <!-- ========================================================================= -->
+  <header class="bg-white/95 backdrop-blur-md text-slate-800 px-5 py-2.5 flex items-center justify-between border-b border-slate-200/80 shadow-[0_1px_4px_rgba(0,0,0,0.03)] z-50">
+    <!-- 品牌 Logo：生动、温暖、日常 -->
+    <div class="flex items-center space-x-3">
+      <div class="flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-sky-400 text-white shadow-sm shadow-blue-500/20">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879a3 3 0 11-4.242-4.242L10.757 10.757m0 0L7.879 7.879a3 3 0 114.242-4.242L15 6.515"/></svg>
+      </div>
+      <div>
+        <div class="flex items-center space-x-1.5">
+          <span class="font-bold text-slate-900 tracking-tight text-base">衣帮帮</span>
+          <span class="px-1.5 py-0.2 text-[10px] bg-blue-50 text-blue-600 rounded font-semibold border border-blue-200/50">MES</span>
+        </div>
+        <div class="text-[11px] text-slate-400 -mt-0.5">轻简制衣 · 智能排产</div>
+      </div>
+    </div>
+
+    <!-- 模式分段控制器（iOS 浅灰胶囊卡片，轻盈优雅，不刻板） -->
+    <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/60 space-x-1" id="roleSwitcher">
+      <button onclick="setSystemRole('platform')" id="btn-role-platform" class="px-3.5 py-1 text-xs rounded-lg transition font-medium text-slate-600 hover:text-slate-900 flex items-center">
+        <span class="w-2 h-2 rounded-full bg-rose-500 mr-1.5"></span>
+        平台 Admin
+      </button>
+      <button onclick="setSystemRole('tenant')" id="btn-role-tenant" class="px-3.5 py-1 text-xs rounded-lg transition font-semibold bg-white text-blue-600 shadow-sm flex items-center">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>
+        企业租户 MES
+      </button>
+      <button onclick="setSystemRole('login')" id="btn-role-login" class="px-3.5 py-1 text-xs rounded-lg transition font-medium text-slate-600 hover:text-slate-900 flex items-center">
+        <svg class="w-3.5 h-3.5 mr-1 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+        登录入口
+      </button>
+    </div>
+
+    <!-- 右侧功能区：金蝶探针 + 灵动渐变 AI 助手 + 亲切用户身份 -->
+    <div class="flex items-center space-x-3 text-xs">
+      <!-- 金蝶探针 -->
+      <div class="flex items-center space-x-1.5 bg-slate-50 px-3 py-1 rounded-full border border-slate-200 text-slate-600">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>金蝶 10009 账套</span>
+      </div>
+
+      <!-- 灵动渐变 AI 智能助手按钮 -->
+      <button onclick="toggleAiDrawer()" id="btnAiChat" class="flex items-center px-3 py-1.5 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500 text-white font-semibold transition shadow-sm hover:shadow-md hover:brightness-105 active:scale-95">
+        <span class="mr-1.5 text-xs">✨</span>
+        AI 智能助手
+      </button>
+
+      <!-- 用户信息 -->
+      <div class="flex items-center space-x-2 pl-1 border-l border-slate-200">
+        <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">
+          李
+        </div>
+        <div class="leading-tight">
+          <div id="currentUserPill" class="text-slate-800 font-semibold text-xs">李建国</div>
+          <div class="text-[10px] text-slate-400">车间调度</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- 主体工作区：侧边栏（纯净浅色底，圆润莫兰迪小图标，呼吸感排版） -->
+  <!-- ========================================================================= -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- 侧边栏：采用清新白底 #ffffff，完全替代压抑的深黑！ -->
+    <aside class="w-60 bg-white text-slate-700 flex flex-col justify-between select-none border-r border-slate-200/80 flex-shrink-0 shadow-[2px_0_8px_rgba(0,0,0,0.015)]">
+      <div class="flex-1 overflow-y-auto custom-scrollbar p-3">
+        <!-- 租户企业微名片卡片（浅色清新底） -->
+        <div class="p-3 mb-2 rounded-xl bg-gradient-to-br from-blue-50/70 to-indigo-50/40 border border-blue-100/80">
+          <div class="flex items-center justify-between">
+            <span id="sideBadge" class="text-[11px] font-mono bg-blue-600 text-white px-2 py-0.5 rounded-md font-semibold">
+              #1001
+            </span>
+            <span id="sideStatus" class="text-[11px] text-emerald-600 flex items-center font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1"></span>SaaS 正常
+            </span>
+          </div>
+          <div id="sideTitle" class="text-slate-900 text-xs font-bold mt-2 truncate">
+            浙江盛泰服饰实业有限公司
+          </div>
+          <div id="sideSub" class="text-[11px] text-slate-500 mt-0.5">衬衫与西服核心制造中心</div>
+        </div>
+
+        <!-- 动态菜单容器 -->
+        <nav class="space-y-0.5" id="dynamicNavMenu">
+          <!-- 动态渲染日常化清新菜单 -->
+        </nav>
+      </div>
+
+      <!-- 侧边栏底部：帮助与设置 -->
+      <div class="p-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between text-xs text-slate-500">
+        <div class="flex items-center space-x-1.5">
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+          <span>衣帮帮 v2.0 正式版</span>
+        </div>
+        <button onclick="setSystemRole('login')" class="text-slate-400 hover:text-slate-600 p-1" title="退出">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 主视窗展示区（柔和呼吸感，大卡片，圆角阴影） -->
+    <main class="flex-1 overflow-y-auto custom-scrollbar p-6 bg-[#f8fafc]" id="mainContentArea">
+      
+      <!-- ================= 视窗 1：生产排产工作台 (日常轻快版) ================= -->
+      <section id="pane-tenant-schedule" class="space-y-4">
+        <!-- 页面顶部卡片 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex items-center justify-between">
+          <div>
+            <div class="flex items-center space-x-2">
+              <h1 class="text-lg font-bold text-slate-900 tracking-tight">生产排产工作台</h1>
+              <span class="px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-600 font-semibold border border-blue-200/60">
+                P0 核心排产
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1.5">
+              读取金蝶任务单快照 · 锁定 BOM 版本 · 物料齐套实时推演 · 防超排基线控制
+            </p>
+          </div>
+          <div class="flex items-center space-x-3">
+            <button class="px-3.5 py-2 text-xs border border-slate-200 rounded-xl bg-white text-slate-700 hover:bg-slate-50 font-medium transition shadow-sm flex items-center">
+              <svg class="w-3.5 h-3.5 mr-1.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              同步金蝶任务
+            </button>
+            <button onclick="openCoreDrawer('create')" class="px-4 py-2 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold shadow-sm hover:shadow-md transition flex items-center">
+              <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              新建排产单
+            </button>
+          </div>
+        </div>
+
+        <!-- 齐套四态判读生动提示条（日常柔和，不惊悚） -->
+        <div class="bg-gradient-to-r from-blue-50/60 via-indigo-50/40 to-sky-50/50 border border-blue-100 rounded-2xl p-3.5 flex items-center justify-between text-xs">
+          <div class="flex items-center space-x-2">
+            <span class="font-bold text-slate-800">齐套状态一览：</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100/80 text-emerald-800 font-semibold">🌱 齐套可排 (COMPLETED)</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-100/80 text-amber-900 font-semibold">⏳ 缺料待补 (SHORTAGE)</span>
+            <span class="px-2.5 py-1 rounded-lg bg-sky-100/80 text-sky-800 font-medium">📦 待配BOM (NO_BOM)</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">🔍 抖动复核 (NO_STOCK)</span>
+          </div>
+          <span class="text-blue-600 text-[11px] font-medium">💡 点击行内「编辑修改」体验 Core 抽屉</span>
+        </div>
+
+        <!-- 排产表格（清新柔和） -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] overflow-hidden">
+          <table class="w-full text-left text-xs text-slate-600">
+            <thead class="bg-slate-50/80 text-slate-700 font-semibold border-b border-slate-200/80">
+              <tr>
+                <th class="p-3.5">排产单号</th>
+                <th class="p-3.5">金蝶任务单 / 款式商品</th>
+                <th class="p-3.5">锁定 BOM 版本</th>
+                <th class="p-3.5 text-right">计划排产</th>
+                <th class="p-3.5 w-44">防超排基线</th>
+                <th class="p-3.5">物料齐套</th>
+                <th class="p-3.5">状态</th>
+                <th class="p-3.5 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <!-- 行 1 -->
+              <tr class="hover:bg-slate-50/70 transition">
+                <td class="p-3.5 font-mono font-bold text-slate-900">SCH-20261110-01</td>
+                <td class="p-3.5">
+                  <div class="font-mono text-blue-600 font-semibold text-[11px]">MO20261110001 (藏青色, 商务版)</div>
+                  <div class="font-semibold text-slate-900 text-xs mt-0.5">SP00001 - 男士高弹免烫修身衬衫</div>
+                </td>
+                <td class="p-3.5 font-mono text-slate-600">BOM00003 v1.2</td>
+                <td class="p-3.5 text-right font-bold text-slate-900 text-sm">800 <span class="text-xs font-normal text-slate-400">件</span></td>
+                <td class="p-3.5">
+                  <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden p-0.5">
+                    <div class="bg-blue-600 h-1.5 rounded-full" style="width: 80%"></div>
+                  </div>
+                  <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                    <span>已排 800</span><span>任务 1,000</span>
+                  </div>
+                </td>
+                <td class="p-3.5">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>已齐套
+                  </span>
+                </td>
+                <td class="p-3.5">
+                  <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-medium">已排产</span>
+                </td>
+                <td class="p-3.5 text-right space-x-2">
+                  <button onclick="openCoreDrawer('edit', 'SCH-20261110-01', 'SP00001 男士免烫衬衫', 800, 1000)" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold transition">
+                    编辑修改
+                  </button>
+                  <button onclick="switchDirectPane('pane-tenant-cutting')" class="text-slate-500 hover:text-slate-800">下达裁剪</button>
+                </td>
+              </tr>
+
+              <!-- 行 2 缺料演示 -->
+              <tr class="hover:bg-slate-50/70 transition bg-amber-50/20">
+                <td class="p-3.5 font-mono font-bold text-slate-900">SCH-20261110-02</td>
+                <td class="p-3.5">
+                  <div class="font-mono text-blue-600 font-semibold text-[11px]">MO20261110002 (花灰, 标准码)</div>
+                  <div class="font-semibold text-slate-900 text-xs mt-0.5">SP00004 - 羊毛混纺保暖西装</div>
+                </td>
+                <td class="p-3.5 font-mono text-slate-600">BOM00007 v1.0</td>
+                <td class="p-3.5 text-right font-bold text-slate-900 text-sm">500 <span class="text-xs font-normal text-slate-400">件</span></td>
+                <td class="p-3.5">
+                  <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden p-0.5">
+                    <div class="bg-amber-500 h-1.5 rounded-full" style="width: 100%"></div>
+                  </div>
+                  <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                    <span>已排 500 (满排)</span><span>任务 500</span>
+                  </div>
+                </td>
+                <td class="p-3.5">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] bg-amber-50 text-amber-800 font-bold border border-amber-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span>缺料 180m
+                  </span>
+                </td>
+                <td class="p-3.5">
+                  <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-medium">草稿预排</span>
+                </td>
+                <td class="p-3.5 text-right space-x-2">
+                  <button onclick="openCoreDrawer('edit', 'SCH-20261110-02', 'SP00004 羊毛混纺西装', 500, 500)" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold transition">
+                    编辑修改
+                  </button>
+                  <button class="text-slate-500 hover:text-slate-800">调整工期</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 视窗 2：裁剪计划与配料展开 ================= -->
+      <section id="pane-tenant-cutting" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex items-center justify-between">
+          <div>
+            <div class="flex items-center space-x-2">
+              <h1 class="text-lg font-bold text-slate-900 tracking-tight">裁剪计划管理</h1>
+              <span class="px-2 py-0.5 text-xs rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200">
+                CUT-20261110-001
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1.5">
+              依锁定 BOM 自动计算配料需求 · 零手工录用料 · 尺码层数展开
+            </p>
+          </div>
+          <div class="flex items-center space-x-3">
+            <button class="px-3.5 py-2 text-xs border border-slate-200 rounded-xl bg-white text-slate-700 hover:bg-slate-50 font-medium">
+              打印裁床票
+            </button>
+            <button class="px-4 py-2 text-xs bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold shadow-sm">
+              下达裁剪工单
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 font-semibold text-xs text-slate-800 flex justify-between">
+            <span>BOM 自动计算用料配料清单 (件数 × 分子/分母 × (1+损耗率%))</span>
+            <span class="text-emerald-600 font-medium">自动换算无需手工输入</span>
+          </div>
+          <table class="w-full text-left text-xs text-slate-600">
+            <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+              <tr>
+                <th class="p-3.5">物料编码</th>
+                <th class="p-3.5">物料名称</th>
+                <th class="p-3.5">用料部位</th>
+                <th class="p-3.5 text-right">单件定额</th>
+                <th class="p-3.5 text-right">损耗率</th>
+                <th class="p-3.5 text-right">计划总需求</th>
+                <th class="p-3.5">单位</th>
+                <th class="p-3.5 text-center">金蝶即时库存</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="p-3.5 font-mono font-medium text-slate-900">WL0001</td>
+                <td class="p-3.5 font-semibold text-slate-900">高支精梳全棉色织布 (深藏青)</td>
+                <td class="p-3.5"><span class="bg-slate-100 px-2 py-0.5 rounded text-slate-700">大身面料</span></td>
+                <td class="p-3.5 text-right font-mono">1.850000</td>
+                <td class="p-3.5 text-right font-mono text-slate-500">2.0%</td>
+                <td class="p-3.5 text-right font-mono font-bold text-blue-600 text-sm">1,509.60</td>
+                <td class="p-3.5 text-slate-500">米 (m)</td>
+                <td class="p-3.5 text-center text-emerald-600 font-semibold">3,200 (充足)</td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-mono font-medium text-slate-900">WL0004</td>
+                <td class="p-3.5 font-semibold text-slate-900">透气抗静电涤塔夫里料</td>
+                <td class="p-3.5"><span class="bg-slate-100 px-2 py-0.5 rounded text-slate-700">大身/袖里</span></td>
+                <td class="p-3.5 text-right font-mono">1.400000</td>
+                <td class="p-3.5 text-right font-mono text-slate-500">1.5%</td>
+                <td class="p-3.5 text-right font-mono font-bold text-blue-600 text-sm">1,136.80</td>
+                <td class="p-3.5 text-slate-500">米 (m)</td>
+                <td class="p-3.5 text-center text-emerald-600 font-semibold">2,000 (充足)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 视窗 3：平台 Admin 租户管理 ================= -->
+      <section id="pane-platform-tenants" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex items-center justify-between">
+          <div>
+            <div class="flex items-center space-x-2">
+              <h1 class="text-lg font-bold text-slate-900 tracking-tight">平台租户管理中心</h1>
+              <span class="px-2 py-0.5 text-xs rounded-full bg-rose-50 text-rose-700 font-semibold border border-rose-200">
+                Admin Console
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1.5">
+              开通各制衣企业租户 · 分配 SaaS 空间或签发本地化证书 · 绑定金蝶 ERP 独立账套
+            </p>
+          </div>
+          <button onclick="alert('打开新建租户抽屉')" class="px-4 py-2 text-xs bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-semibold shadow-sm flex items-center">
+            <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            开通新企业租户
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] overflow-hidden">
+          <table class="w-full text-left text-xs text-slate-600">
+            <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+              <tr>
+                <th class="p-3.5 w-20">租户号</th>
+                <th class="p-3.5">企业全称</th>
+                <th class="p-3.5">部署形态</th>
+                <th class="p-3.5">金蝶专属账套</th>
+                <th class="p-3.5">管理员账号</th>
+                <th class="p-3.5">运行状态</th>
+                <th class="p-3.5 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr class="hover:bg-slate-50/70 transition">
+                <td class="p-3.5 font-mono font-bold text-rose-600">1001</td>
+                <td class="p-3.5 font-semibold text-slate-900">浙江盛泰服饰实业有限公司</td>
+                <td class="p-3.5"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200">SaaS 云部署</span></td>
+                <td class="p-3.5 font-mono">10009 <span class="text-slate-400">(星辰正式账套)</span></td>
+                <td class="p-3.5 font-mono">admin_st</td>
+                <td class="p-3.5"><span class="text-emerald-600 font-bold">● 正常运行</span></td>
+                <td class="p-3.5 text-right space-x-2">
+                  <button onclick="setSystemRole('tenant')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold">穿透进入租户MES</button>
+                  <button class="text-slate-500 hover:text-slate-800">配置金蝶</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/70 transition">
+                <td class="p-3.5 font-mono font-bold text-rose-600">1002</td>
+                <td class="p-3.5 font-semibold text-slate-900">雅戈尔定制一厂</td>
+                <td class="p-3.5"><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-semibold border border-amber-200">本地机房部署</span></td>
+                <td class="p-3.5 font-mono">10015 <span class="text-slate-400">(私网)</span></td>
+                <td class="p-3.5 font-mono">youngor_ops</td>
+                <td class="p-3.5"><span class="text-emerald-600 font-bold">● 已签发证书</span></td>
+                <td class="p-3.5 text-right space-x-2">
+                  <button onclick="setSystemRole('tenant')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold">穿透进入租户MES</button>
+                  <button class="text-amber-600 hover:text-amber-800">证书管理</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 视窗 4：平台 Admin 金蝶网关 ================= -->
+      <section id="pane-platform-adapter" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
+          <h2 class="text-base font-bold text-slate-900">金蝶集成适配层中心 (kingdee-adapter)</h2>
+          <p class="text-xs text-slate-500 mt-1">负责全平台各租户账套密钥轮换、1030002006 自动续期及请求限流隔离</p>
+          <div class="mt-4 grid grid-cols-3 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block">全网纳管金蝶账套</span>
+              <span class="text-2xl font-bold text-slate-900 mt-1 block">14 套</span>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block">今日 API 自动续期</span>
+              <span class="text-2xl font-bold text-emerald-600 mt-1 block">28 次 (全成)</span>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block">单物料库存过滤保护</span>
+              <span class="text-2xl font-bold text-blue-600 mt-1 block">严格防抖中</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视窗 5：统一多租户登录页 ================= -->
+      <section id="pane-login" class="hidden flex items-center justify-center p-6" style="min-height: 520px;">
+        <div class="max-w-4xl w-full bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden flex" style="min-height: 500px;">
+          <!-- 左侧：温暖现代品牌插画 -->
+          <div class="w-1/2 bg-gradient-to-br from-blue-600 via-indigo-600 to-sky-500 p-8 text-white flex flex-col justify-between">
+            <div>
+              <div class="inline-block px-3 py-1 rounded-full bg-white/20 text-[11px] font-semibold tracking-wider text-white uppercase mb-4">
+                YBB GARMENT MES
+              </div>
+              <h2 class="text-2xl font-bold">衣帮帮 · 制衣 MES</h2>
+              <p class="text-xs text-blue-100 mt-1.5">让每一件衣服的排产与交付，都变得轻松从容</p>
+
+              <div class="mt-8 bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 space-y-3">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-blue-100">今日排产产线总览</span>
+                  <span class="text-emerald-300 font-semibold">● 运转良好</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="bg-white/10 rounded-xl p-2.5">
+                    <div class="text-lg font-bold text-white">1,280</div>
+                    <div class="text-[10px] text-blue-200">已裁件数</div>
+                  </div>
+                  <div class="bg-white/10 rounded-xl p-2.5">
+                    <div class="text-lg font-bold text-emerald-300">99.4%</div>
+                    <div class="text-[10px] text-blue-200">齐套率</div>
+                  </div>
+                  <div class="bg-white/10 rounded-xl p-2.5">
+                    <div class="text-lg font-bold text-sky-200">12</div>
+                    <div class="text-[10px] text-blue-200">活跃班组</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="text-xs text-blue-100 border-t border-white/20 pt-3">
+              ● 金蝶 ERP 直连 · BOM 自动配料 · 极简易用
+            </div>
+          </div>
+
+          <!-- 右侧：表单 -->
+          <div class="w-1/2 p-8 flex flex-col justify-center bg-white">
+            <div class="mb-6">
+              <div class="flex items-center justify-between">
+                <h3 id="loginTitle" class="text-xl font-bold text-slate-900">企业租户登录</h3>
+                <button onclick="toggleLoginRole()" id="loginSwitch" class="text-xs text-blue-600 hover:text-blue-800 font-semibold">
+                  切换为平台超管
+                </button>
+              </div>
+              <p id="loginSub" class="text-xs text-slate-400 mt-1">请输入您的制衣企业租户号及账号密码</p>
+            </div>
+
+            <form onsubmit="doLogin(event)" class="space-y-4 text-xs">
+              <div id="loginFieldTenant">
+                <label class="block font-semibold text-slate-700 mb-1">企业租户号</label>
+                <input type="text" id="loginInTenant" value="1001" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-blue-500 font-mono">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">登录账号</label>
+                <input type="text" id="loginInUser" value="dispatcher01" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-blue-500">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">密码</label>
+                <input type="password" value="••••••••" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-blue-500">
+              </div>
+              <button type="submit" id="loginBtnSubmit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition shadow-sm text-xs mt-2">
+                登 录 企 业 租 户 后 台
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- 右侧呼出组件 1：AI 智能助手抽屉面板 (清新生动、随时唤起) -->
+    <!-- ========================================================================= -->
+    <div id="aiChatDrawer" class="hidden absolute top-0 right-0 w-96 h-full bg-white shadow-2xl border-l border-slate-200 z-40 flex flex-col transition-all duration-300">
+      <!-- 头部 -->
+      <div class="px-5 py-3.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500 text-white flex items-center justify-between shadow-sm">
+        <div class="flex items-center space-x-2">
+          <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center font-bold text-xs">
+            ✨
+          </div>
+          <div>
+            <div class="font-bold text-xs">衣帮帮 MES 调度助手</div>
+            <div class="text-[10px] text-blue-100">轻松分析齐套与排产建议</div>
+          </div>
+        </div>
+        <button onclick="toggleAiDrawer()" class="text-white/80 hover:text-white p-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- 对话消息区 -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-3.5 text-xs custom-scrollbar bg-slate-50/50">
+        <div class="flex items-start space-x-2">
+          <div class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
+            AI
+          </div>
+          <div class="bg-white p-3.5 rounded-2xl rounded-tl-sm border border-slate-200/80 shadow-sm max-w-[85%] text-slate-800 leading-relaxed">
+            您好！我是衣帮帮小助手。需要我帮您检查哪个任务单的齐套情况，还是分析排产建议呢？
+          </div>
+        </div>
+
+        <!-- 常用指令胶囊 -->
+        <div class="bg-blue-50/70 p-3 rounded-2xl border border-blue-100 text-[11px] space-y-2 text-blue-900">
+          <div class="font-bold text-blue-800">💡 快捷问答：</div>
+          <button onclick="sendAiPrompt('查询任务 MO20261110001 的物料齐套四态分析')" class="w-full text-left bg-white hover:bg-blue-100/60 px-3 py-2 rounded-xl border border-blue-200/80 text-blue-700 font-medium transition shadow-xs">
+            👉 检查任务 MO20261110001 齐套情况
+          </button>
+          <button onclick="sendAiPrompt('分析当前各裁床拉布层数与配料需求量')" class="w-full text-left bg-white hover:bg-blue-100/60 px-3 py-2 rounded-xl border border-blue-200/80 text-blue-700 font-medium transition shadow-xs">
+            👉 分析裁床自动配料展开数量
+          </button>
+        </div>
+
+        <div class="flex items-start justify-end space-x-2">
+          <div class="bg-blue-600 text-white p-3 rounded-2xl rounded-tr-sm shadow-sm max-w-[85%] text-xs leading-relaxed">
+            检查任务 MO20261110001 齐套情况
+          </div>
+        </div>
+
+        <div class="flex items-start space-x-2">
+          <div class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
+            AI
+          </div>
+          <div class="bg-white p-3.5 rounded-2xl rounded-tl-sm border border-slate-200/80 shadow-sm max-w-[88%] text-slate-800 leading-relaxed space-y-1.5">
+            <div class="font-bold text-emerald-600 flex items-center">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>
+              MO20261110001 物料已完全齐套！
+            </div>
+            <p class="text-[11px] text-slate-600">
+              对应款式：SP00001 免烫衬衫<br>
+              大身面料 WL0001 需 1,509.6m（库存 3,200m，充裕）<br>
+              纽扣 WL0021 需 8,000粒（库存 15,000粒，充裕）<br>
+              状态为 <b>COMPLETED</b>，可以直接下达排产！
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部输入框 -->
+      <div class="p-3 bg-white border-t border-slate-200 flex items-center space-x-2">
+        <input type="text" id="aiInput" placeholder="输入排产或物料指令..." class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-500">
+        <button class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold">发送</button>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 右侧呼出组件 2：Core 风格抽屉表单（日常温润版，简化、醒目、轻松） -->
+    <!-- ========================================================================= -->
+    <div id="coreEditDrawer" class="hidden absolute top-0 right-0 w-[540px] h-full bg-white shadow-2xl border-l border-slate-200 z-50 flex flex-col transition-all duration-300">
+      
+      <!-- 头部：生动轻快，不刻板 -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white flex-shrink-0">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200/80 flex items-center justify-center font-bold text-lg shadow-xs">
+            📝
+          </div>
+          <div>
+            <div id="coreDrawerTitle" class="text-sm font-bold text-slate-900">编辑生产排产单</div>
+            <div id="coreDrawerSub" class="text-[11px] text-slate-400 mt-0.5">正在编辑：SCH-20261110-01 (SP00001 男士免烫衬衫)</div>
+          </div>
+        </div>
+        <button onclick="closeCoreDrawer()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- 内容体：日常温润卡片 -->
+      <div class="flex-1 overflow-y-auto p-5 custom-scrollbar bg-slate-50/60">
+
+        <!-- 板块 1：排产核心基准（蓝条卡片） -->
+        <div class="core-card-daily">
+          <div class="core-card-hd">
+            <div class="core-card-title">
+              <span class="core-bar core-bar--blue"></span>
+              排产核心基准 (必填)
+            </div>
+            <span class="text-[11px] text-blue-600 bg-blue-50 px-2 py-0.5 rounded font-medium">任务强绑定</span>
+          </div>
+
+          <div class="space-y-3.5 text-xs">
+            <!-- 单号生成 -->
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">排产单号</label>
+              <div class="core-code-box">
+                <input type="text" id="coreInputSchedNo" value="SCH-20261110-01" class="core-code-input">
+                <button type="button" onclick="generateSchedCode()" class="core-code-btn">
+                  ⚡ 自动生成
+                </button>
+              </div>
+            </div>
+
+            <!-- 数量比对 -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">排产数量 (件)</label>
+                <input type="number" id="coreInputQty" value="800" oninput="checkOverSchedule(this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold text-slate-900 text-sm focus:outline-none focus:border-blue-500">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">金蝶任务上限</label>
+                <input type="text" id="coreInputMax" value="1,000 件" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-slate-500 font-mono">
+              </div>
+            </div>
+
+            <!-- 超排指示条 -->
+            <div id="coreOverWarning" class="p-2.5 bg-emerald-50 text-emerald-800 rounded-xl border border-emerald-200 text-[11px] flex items-center justify-between font-medium">
+              <span>● 处于任务安全基线内 (排产率 80%)</span>
+              <span class="font-bold">合规</span>
+            </div>
+
+            <!-- 大字开关胶囊 -->
+            <div class="grid grid-cols-2 gap-3 mt-1">
+              <div class="switch-capsule">
+                <div>
+                  <div class="text-[11px] text-slate-400">排产审核状态</div>
+                  <div id="switchAuditText" class="switch-status-text on">已审核 (锁定)</div>
+                </div>
+                <input type="checkbox" checked onchange="toggleSwitchText('switchAuditText', this.checked, '已审核 (锁定)', '草稿未审')" class="w-4 h-4 text-blue-600 rounded">
+              </div>
+              <div class="switch-capsule">
+                <div>
+                  <div class="text-[11px] text-slate-400">防超排严格拦截</div>
+                  <div id="switchStrictText" class="switch-status-text on">开启阻断</div>
+                </div>
+                <input type="checkbox" checked onchange="toggleSwitchText('switchStrictText', this.checked, '开启阻断', '仅预警不阻断')" class="w-4 h-4 text-blue-600 rounded">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 板块 2：工期与班组（紫条卡片） -->
+        <div class="core-card-daily">
+          <div class="core-card-hd">
+            <div class="core-card-title">
+              <span class="core-bar core-bar--purple"></span>
+              工期安排与车间班组
+            </div>
+            <span class="text-[11px] text-purple-600 font-medium">灵活调期</span>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">计划开工日期</label>
+                <input type="date" value="2026-11-12" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">计划完工交期</label>
+                <input type="date" value="2026-11-18" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">承接车间 / 班组</label>
+              <select class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500 bg-white">
+                <option selected>裁床一组 + 缝纫二组 (当前负荷 65%)</option>
+                <option>裁床二组 + 缝纫一组 (当前负荷 92%)</option>
+                <option>外协半成品缝纫加工厂</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 板块 3：BOM 与齐套推演（绿条卡片） -->
+        <div class="core-card-daily">
+          <div class="core-card-hd">
+            <div class="core-card-title">
+              <span class="core-bar core-bar--green"></span>
+              BOM 用料与即时库存
+            </div>
+            <span class="text-[11px] text-emerald-600 font-mono font-medium">BOM00003 v1.2</span>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 space-y-1">
+              <div class="flex justify-between text-slate-800 font-semibold">
+                <span>高支精梳全棉色织布 (深藏青)</span>
+                <span class="text-blue-600 font-mono">1,509.60 米</span>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500">
+                <span>金蝶当前即时可用库存</span>
+                <span class="text-emerald-600 font-bold">3,200 米 (充裕)</span>
+              </div>
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 space-y-1">
+              <div class="flex justify-between text-slate-800 font-semibold">
+                <span>树脂四眼纽扣 11.5mm</span>
+                <span class="text-blue-600 font-mono">8,000.00 粒</span>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500">
+                <span>金蝶当前即时可用库存</span>
+                <span class="text-emerald-600 font-bold">15,000 粒 (充裕)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 底部吸底操作栏 -->
+      <div class="p-4 border-t border-slate-200 bg-white flex items-center justify-between flex-shrink-0">
+        <span class="text-[11px] text-slate-400">快捷键 Ctrl + S 可保存</span>
+        <div class="space-x-2">
+          <button onclick="closeCoreDrawer()" class="px-4 py-2 border border-slate-200 rounded-xl text-slate-700 hover:bg-slate-50 text-xs font-semibold">
+            取消
+          </button>
+          <button onclick="saveCoreDrawer()" class="px-5 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 text-xs font-bold shadow-sm">
+            保存排产修改
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // 清新日常化菜单配置（莫兰迪浅彩图标，干净现代）
+    const MENU_CONFIG = {
+      tenant: [
+        { group: '生产核心业务' },
+        { id: 'sched', pane: 'pane-tenant-schedule', title: '生产排产工作台', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z', bg: '#eff6ff', color: '#2563eb', tag: 'P0' },
+        { id: 'cut', pane: 'pane-tenant-cutting', title: '裁剪计划与配料', icon: 'M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879a3 3 0 11-4.242-4.242L10.757 10.757m0 0L7.879 7.879a3 3 0 114.242-4.242L15 6.515', bg: '#eef2ff', color: '#4f46e5', tag: 'P0' },
+        { id: 'team', pane: null, title: '班组计划与分派', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z', bg: '#faf5ff', color: '#9333ea', tag: 'P1' },
+        { id: 'report', pane: null, title: '人员报工与进度', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', bg: '#ecfdf5', color: '#059669', tag: 'P1' },
+        { group: '款式与工艺主数据' },
+        { id: 'style', pane: null, title: '款式色码档案', icon: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10', bg: '#fffbeb', color: '#d97706' },
+        { id: 'bom', pane: null, title: 'BOM与工艺路线', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2', bg: '#f0fdfa', color: '#0d9488' }
+      ],
+      platform: [
+        { group: '多租户管理' },
+        { id: 'adm-tenants', pane: 'pane-platform-tenants', title: '租户管理 (Tenants)', icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4', bg: '#fdf2f8', color: '#db2777', tag: '核心' },
+        { id: 'adm-users', pane: null, title: '平台运维用户', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z', bg: '#f0f9ff', color: '#0284c7' },
+        { id: 'adm-menus', pane: null, title: '租户菜单模板', icon: 'M4 6h16M4 10h16M4 14h16M4 18h16', bg: '#f5f3ff', color: '#7c3aed' },
+        { group: '金蝶与系统运维' },
+        { id: 'adm-adapter', pane: 'pane-platform-adapter', title: '金蝶网关与续期', icon: 'M13 10V3L4 14h7v7l9-11h-7z', bg: '#fff7ed', color: '#ea580c', tag: 'L0' },
+        { id: 'adm-jobs', pane: null, title: '定时任务与Job', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z', bg: '#eff6ff', color: '#2563eb' }
+      ]
+    };
+
+    let currentSystemRole = 'tenant';
+    let currentActiveMenuId = 'sched';
+
+    // 渲染清新菜单
+    function renderSidebarMenu() {
+      const navContainer = document.getElementById('dynamicNavMenu');
+      navContainer.innerHTML = '';
+      const list = MENU_CONFIG[currentSystemRole] || [];
+
+      list.forEach(item => {
+        if (item.group) {
+          const groupTitle = document.createElement('div');
+          groupTitle.className = 'text-[11px] font-semibold text-slate-400 px-3 pt-3 pb-1.5 uppercase tracking-wider';
+          groupTitle.innerText = item.group;
+          navContainer.appendChild(groupTitle);
+          return;
+        }
+
+        const tagEl = document.createElement('div');
+        const isActive = item.id === currentActiveMenuId;
+        tagEl.className = `ybb-menu-item ${isActive ? 'is-active' : ''}`;
+        tagEl.onclick = () => {
+          currentActiveMenuId = item.id;
+          if (item.pane) switchDirectPane(item.pane);
+          renderSidebarMenu();
+        };
+
+        tagEl.innerHTML = `
+          <span class="ybb-menu-icon" style="background:${item.bg}; color:${item.color};">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${item.icon}"/></svg>
+          </span>
+          <span class="flex-1 truncate">${item.title}</span>
+          ${item.tag ? `<span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-semibold ${isActive ? 'bg-blue-200/50 text-blue-800' : 'bg-slate-100 text-slate-500'}">${item.tag}</span>` : ''}
+        `;
+        navContainer.appendChild(tagEl);
+      });
+    }
+
+    // 切换模式（Admin vs 租户 vs 登录）
+    function setSystemRole(role) {
+      currentSystemRole = role;
+      const bPlat = document.getElementById('btn-role-platform');
+      const bTen = document.getElementById('btn-role-tenant');
+      const bLog = document.getElementById('btn-role-login');
+
+      // 重置分段控制器
+      [bPlat, bTen, bLog].forEach(b => {
+        b.className = 'px-3.5 py-1 text-xs rounded-lg transition font-medium text-slate-600 hover:text-slate-900 flex items-center';
+      });
+
+      if (role === 'platform') {
+        bPlat.className = 'px-3.5 py-1 text-xs rounded-lg transition font-semibold bg-white text-rose-600 shadow-sm flex items-center';
+        document.getElementById('sideBadge').innerText = '超管平台';
+        document.getElementById('sideBadge').className = 'text-[11px] font-mono bg-rose-600 text-white px-2 py-0.5 rounded-md font-semibold';
+        document.getElementById('sideStatus').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500 mr-1"></span>运维模式';
+        document.getElementById('sideTitle').innerText = '衣帮帮 MES 运维平台';
+        document.getElementById('sideSub').innerText = '纳管 12 个企业租户 / 14套金蝶';
+        document.getElementById('currentUserPill').innerText = '平台超管 (Root)';
+        currentActiveMenuId = 'adm-tenants';
+        switchDirectPane('pane-platform-tenants');
+        renderSidebarMenu();
+      } else if (role === 'tenant') {
+        bTen.className = 'px-3.5 py-1 text-xs rounded-lg transition font-semibold bg-white text-blue-600 shadow-sm flex items-center';
+        document.getElementById('sideBadge').innerText = '#1001';
+        document.getElementById('sideBadge').className = 'text-[11px] font-mono bg-blue-600 text-white px-2 py-0.5 rounded-md font-semibold';
+        document.getElementById('sideStatus').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1"></span>SaaS 正常';
+        document.getElementById('sideTitle').innerText = '浙江盛泰服饰实业有限公司';
+        document.getElementById('sideSub').innerText = '衬衫与西服核心制造中心';
+        document.getElementById('currentUserPill').innerText = '李建国';
+        currentActiveMenuId = 'sched';
+        switchDirectPane('pane-tenant-schedule');
+        renderSidebarMenu();
+      } else {
+        bLog.className = 'px-3.5 py-1 text-xs rounded-lg transition font-semibold bg-white text-slate-800 shadow-sm flex items-center';
+        switchDirectPane('pane-login');
+      }
+    }
+
+    function switchDirectPane(paneId) {
+      const panes = ['pane-tenant-schedule', 'pane-tenant-cutting', 'pane-platform-tenants', 'pane-platform-adapter', 'pane-login'];
+      panes.forEach(p => document.getElementById(p).classList.add('hidden'));
+      const target = document.getElementById(paneId);
+      if (target) target.classList.remove('hidden');
+    }
+
+    function toggleAiDrawer() {
+      document.getElementById('aiChatDrawer').classList.toggle('hidden');
+    }
+
+    function sendAiPrompt(text) {
+      document.getElementById('aiInput').value = text;
+    }
+
+    function openCoreDrawer(mode, schedNo, styleName, qty, maxQty) {
+      const drawer = document.getElementById('coreEditDrawer');
+      drawer.classList.remove('hidden');
+      if (mode === 'edit') {
+        document.getElementById('coreDrawerTitle').innerText = '编辑生产排产工单';
+        document.getElementById('coreDrawerSub').innerText = `正在编辑：${schedNo} (${styleName})`;
+        document.getElementById('coreInputSchedNo').value = schedNo;
+        document.getElementById('coreInputQty').value = qty;
+        document.getElementById('coreInputMax').value = `${maxQty} 件`;
+        checkOverSchedule(qty);
+      } else {
+        document.getElementById('coreDrawerTitle').innerText = '新建排产单';
+        document.getElementById('coreDrawerSub').innerText = '请选择金蝶任务单并设定计划工期与班组';
+        generateSchedCode();
+        document.getElementById('coreInputQty').value = 500;
+      }
+    }
+
+    function closeCoreDrawer() {
+      document.getElementById('coreEditDrawer').classList.add('hidden');
+    }
+
+    function saveCoreDrawer() {
+      alert('排产单已保存更新！');
+      closeCoreDrawer();
+    }
+
+    function generateSchedCode() {
+      const now = new Date();
+      const code = 'SCH-' + now.toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(Math.random() * 90 + 10);
+      document.getElementById('coreInputSchedNo').value = code;
+    }
+
+    function checkOverSchedule(val) {
+      const wBox = document.getElementById('coreOverWarning');
+      const num = parseFloat(val) || 0;
+      if (num > 1000) {
+        wBox.className = 'p-2.5 bg-rose-50 text-rose-800 rounded-xl border border-rose-200 text-[11px] flex items-center justify-between font-medium';
+        wBox.innerHTML = `<span>⚠️ 超过任务单量 ${(num - 1000)} 件，系统将阻断保存</span><span class="font-bold text-rose-600">超排拦截</span>`;
+      } else {
+        wBox.className = 'p-2.5 bg-emerald-50 text-emerald-800 rounded-xl border border-emerald-200 text-[11px] flex items-center justify-between font-medium';
+        wBox.innerHTML = `<span>● 处于任务安全基线内 (排产率 ${(num / 10).toFixed(0)}%)</span><span class="font-bold">合规</span>`;
+      }
+    }
+
+    function toggleSwitchText(targetId, checked, onText, offText) {
+      const el = document.getElementById(targetId);
+      if (checked) {
+        el.innerText = onText;
+        el.className = 'switch-status-text on';
+      } else {
+        el.innerText = offText;
+        el.className = 'switch-status-text off';
+      }
+    }
+
+    let isPlatformLoginMode = false;
+    function toggleLoginRole() {
+      isPlatformLoginMode = !isPlatformLoginMode;
+      const tField = document.getElementById('loginFieldTenant');
+      const title = document.getElementById('loginTitle');
+      const sub = document.getElementById('loginSub');
+      const swBtn = document.getElementById('loginSwitch');
+      const subBtn = document.getElementById('loginBtnSubmit');
+      const uInput = document.getElementById('loginInUser');
+
+      if (isPlatformLoginMode) {
+        tField.classList.add('hidden');
+        title.innerText = '平台超管登录';
+        sub.innerText = '平台内部运维管理与租户开通维护入口';
+        swBtn.innerText = '返回制衣企业租户登录';
+        subBtn.innerText = '登 录 平 台 A d m i n';
+        subBtn.className = 'w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl transition shadow-sm text-xs mt-2';
+        uInput.value = 'root_admin';
+      } else {
+        tField.classList.remove('hidden');
+        title.innerText = '企业租户登录';
+        sub.innerText = '请输入您的制衣企业租户号及账号密码';
+        swBtn.innerText = '切换为平台超管';
+        subBtn.innerText = '登 录 企 业 租 户 后 台';
+        subBtn.className = 'w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition shadow-sm text-xs mt-2';
+        uInput.value = 'dispatcher01';
+      }
+    }
+
+    function doLogin(e) {
+      e.preventDefault();
+      if (isPlatformLoginMode) {
+        setSystemRole('platform');
+      } else {
+        setSystemRole('tenant');
+      }
+    }
+
+    // 初始化加载
+    renderSidebarMenu();
+  </script>
+</body>
+</html>

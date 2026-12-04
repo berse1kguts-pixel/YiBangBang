@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ybb.mes.tenant.equipment.hanger.mapper.HangerProductionRecordMapper">
+
+    <!-- 批量幂等新增或更新 (基于 uk_tenant_brand_source 唯一键) -->
+    <insert id="batchUpsert">
+        INSERT INTO hanger_production_record (
+            tenant_id, hanger_brand, batch_id, source_record_id,
+            mo_no, order_no, style_no, style_desc,
+            color_no, color_name, size_name, work_shop, work_line,
+            station_no, emp_id, emp_name, operation_code, operation_name,
+            qty, fail_qty, pay_rate, total_money, sam,
+            work_time, begin_time, end_time, cycle_time_seconds,
+            rack_card, raw_data, created_time, updated_time
+        ) VALUES
+        <foreach collection="records" item="item" separator=",">
+        (
+            #{item.tenantId}, #{item.hangerBrand}, #{item.batchId}, #{item.sourceRecordId},
+            #{item.moNo}, #{item.orderNo}, #{item.styleNo}, #{item.styleDesc},
+            #{item.colorNo}, #{item.colorName}, #{item.sizeName}, #{item.workShop}, #{item.workLine},
+            #{item.stationNo}, #{item.empId}, #{item.empName}, #{item.operationCode}, #{item.operationName},
+            #{item.qty}, #{item.failQty}, #{item.payRate}, #{item.totalMoney}, #{item.sam},
+            #{item.workTime}, #{item.beginTime}, #{item.endTime}, #{item.cycleTimeSeconds},
+            #{item.rackCard}, #{item.rawData}, NOW(), NOW()
+        )
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            batch_id = VALUES(batch_id),
+            mo_no = VALUES(mo_no),
+            order_no = VALUES(order_no),
+            style_no = VALUES(style_no),
+            style_desc = VALUES(style_desc),
+            color_no = VALUES(color_no),
+            color_name = VALUES(color_name),
+            size_name = VALUES(size_name),
+            work_shop = VALUES(work_shop),
+            work_line = VALUES(work_line),
+            station_no = VALUES(station_no),
+            emp_id = VALUES(emp_id),
+            emp_name = VALUES(emp_name),
+            operation_code = VALUES(operation_code),
+            operation_name = VALUES(operation_name),
+            qty = VALUES(qty),
+            fail_qty = VALUES(fail_qty),
+            pay_rate = VALUES(pay_rate),
+            total_money = VALUES(total_money),
+            sam = VALUES(sam),
+            work_time = VALUES(work_time),
+            begin_time = VALUES(begin_time),
+            end_time = VALUES(end_time),
+            cycle_time_seconds = VALUES(cycle_time_seconds),
+            rack_card = VALUES(rack_card),
+            raw_data = VALUES(raw_data),
+            updated_time = NOW()
+    </insert>
+
+    <!-- 分页查询产量流水 -->
+    <select id="selectYieldPage" resultType="com.ybb.mes.tenant.equipment.hanger.model.vo.HangerYieldRecordVO">
+        SELECT
+            id, hanger_brand, mo_no, order_no, style_no, style_desc,
+            color_name, size_name, work_line, station_no,
+            emp_id, emp_name, operation_code, operation_name,
+            qty, fail_qty, pay_rate, total_money, sam,
+            work_time, cycle_time_seconds, rack_card
+        FROM hanger_production_record
+        <where>
+            tenant_id = #{tenantId}
+            <if test="query.hangerBrand != null and query.hangerBrand != ''">
+                AND hanger_brand = #{query.hangerBrand}
+            </if>
+            <if test="query.moNo != null and query.moNo != ''">
+                AND mo_no LIKE CONCAT('%', #{query.moNo}, '%')
+            </if>
+            <if test="query.styleNo != null and query.styleNo != ''">
+                AND style_no LIKE CONCAT('%', #{query.styleNo}, '%')
+            </if>
+            <if test="query.empKeyword != null and query.empKeyword != ''">
+                AND (emp_name LIKE CONCAT('%', #{query.empKeyword}, '%') OR emp_id LIKE CONCAT('%', #{query.empKeyword}, '%'))
+            </if>
+            <if test="query.stationNo != null and query.stationNo != ''">
+                AND station_no = #{query.stationNo}
+            </if>
+            <if test="query.workLine != null and query.workLine != ''">
+                AND work_line = #{query.workLine}
+            </if>
+            <if test="query.startDate != null">
+                AND work_time &gt;= CONCAT(#{query.startDate}, ' 00:00:00')
+            </if>
+            <if test="query.endDate != null">
+                AND work_time &lt;= CONCAT(#{query.endDate}, ' 23:59:59')
+            </if>
+        </where>
+        ORDER BY work_time DESC
+    </select>
+
+    <!-- 条件全量查询 (导出Excel) -->
+    <select id="selectYieldList" resultType="com.ybb.mes.tenant.equipment.hanger.model.vo.HangerYieldRecordVO">
+        SELECT
+            id, hanger_brand, mo_no, order_no, style_no, style_desc,
+            color_name, size_name, work_line, station_no,
+            emp_id, emp_name, operation_code, operation_name,
+            qty, fail_qty, pay_rate, total_money, sam,
+            work_time, cycle_time_seconds, rack_card
+        FROM hanger_production_record
+        <where>
+            tenant_id = #{tenantId}
+            <if test="query.hangerBrand != null and query.hangerBrand != ''">
+                AND hanger_brand = #{query.hangerBrand}
+            </if>
+            <if test="query.moNo != null and query.moNo != ''">
+                AND mo_no LIKE CONCAT('%', #{query.moNo}, '%')
+            </if>
+            <if test="query.styleNo != null and query.styleNo != ''">
+                AND style_no LIKE CONCAT('%', #{query.styleNo}, '%')
+            </if>
+            <if test="query.empKeyword != null and query.empKeyword != ''">
+                AND (emp_name LIKE CONCAT('%', #{query.empKeyword}, '%') OR emp_id LIKE CONCAT('%', #{query.empKeyword}, '%'))
+            </if>
+            <if test="query.stationNo != null and query.stationNo != ''">
+                AND station_no = #{query.stationNo}
+            </if>
+            <if test="query.workLine != null and query.workLine != ''">
+                AND work_line = #{query.workLine}
+            </if>
+            <if test="query.startDate != null">
+                AND work_time &gt;= CONCAT(#{query.startDate}, ' 00:00:00')
+            </if>
+            <if test="query.endDate != null">
+                AND work_time &lt;= CONCAT(#{query.endDate}, ' 23:59:59')
+            </if>
+        </where>
+        ORDER BY work_time DESC
+        LIMIT 5000
+    </select>
+
+    <!-- 人员产量排行聚合 (日/周/月) -->
+    <select id="selectWorkerRankings" resultType="com.ybb.mes.tenant.equipment.hanger.model.vo.HangerRankItemVO">
+        SELECT
+            emp_id AS empId,
+            emp_name AS empName,
+            MAX(work_line) AS workLine,
+            COALESCE(SUM(qty), 0) AS totalQty,
+            COALESCE(SUM(fail_qty), 0) AS totalFailQty,
+            COALESCE(SUM(total_money), 0) AS totalMoney,
+            COALESCE(SUM(sam * qty), 0) AS totalSam
+        FROM hanger_production_record
+        <where>
+            tenant_id = #{tenantId}
+            AND emp_name IS NOT NULL AND emp_name != ''
+            <if test="query.startDate != null">
+                AND work_time &gt;= CONCAT(#{query.startDate}, ' 00:00:00')
+            </if>
+            <if test="query.endDate != null">
+                AND work_time &lt;= CONCAT(#{query.endDate}, ' 23:59:59')
+            </if>
+            <if test="query.workLine != null and query.workLine != ''">
+                AND work_line = #{query.workLine}
+            </if>
+        </where>
+        GROUP BY emp_id, emp_name
+        ORDER BY totalQty DESC
+        <if test="limit != null and limit &gt; 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+</mapper>

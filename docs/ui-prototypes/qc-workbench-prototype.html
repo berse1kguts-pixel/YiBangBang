@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>车间质检工作台 - PC端企业级交互原型</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* 企业级专业PC端字体体系与灰度底色 */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      user-select: none;
+      background-color: #f0f2f5;
+      color: #1d2129;
+    }
+    .form-input-pc {
+      border: 1px solid #d9d9d9;
+      transition: all 0.2s ease-in-out;
+    }
+    .form-input-pc:focus {
+      border-color: #165dff;
+      box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.12);
+      outline: none;
+    }
+    /* 工业级两态分段操作开关 */
+    .segmented-btn-group {
+      display: inline-flex;
+      background: #f2f3f5;
+      padding: 2px;
+      border-radius: 6px;
+      border: 1px solid #e5e6eb;
+    }
+    .btn-segmented {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn-segmented.active-pass {
+      background: #e8f7ed;
+      color: #00b42a;
+      border-color: #b7ebc7;
+      font-weight: 600;
+    }
+    .btn-segmented.active-defect {
+      background: #ffece8;
+      color: #f53f3f;
+      border-color: #f9bbb4;
+      font-weight: 600;
+    }
+    .btn-segmented.inactive {
+      color: #4e5969;
+      background: transparent;
+    }
+    .btn-segmented.inactive:hover {
+      background: rgba(0, 0, 0, 0.04);
+      color: #1d2129;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-xs">
+
+  <!-- ==================== 1. PC端专业顶栏导航 (企业级正统风格) ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-[1360px] mx-auto px-6 h-13 flex items-center justify-between">
+      
+      <!-- 左侧：系统标识与模块Tab -->
+      <div class="flex items-center gap-10 h-full">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded bg-blue-600 flex items-center justify-center text-white font-black text-sm shadow-sm">
+            MES
+          </div>
+          <span class="text-sm font-bold tracking-tight text-slate-800">车间质检工作台</span>
+        </div>
+
+        <!-- 正式PC端横向Tab页签 -->
+        <nav class="flex items-center gap-8 h-full">
+          <button
+            id="tabBtnWorkbench"
+            onclick="switchMainTab('workbench')"
+            class="h-full border-b-2 border-blue-600 text-blue-600 font-bold text-xs flex items-center gap-1.5 transition"
+          >
+            <span>⊙</span> 质检报工
+          </button>
+          <button
+            id="tabBtnQueue"
+            onclick="switchMainTab('queue')"
+            class="h-full border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-medium text-xs flex items-center gap-1.5 transition"
+          >
+            <span>📋</span> 待检工单
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">3</span>
+          </button>
+          <button
+            id="tabBtnHistory"
+            onclick="switchMainTab('history')"
+            class="h-full border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-medium text-xs flex items-center gap-1.5 transition"
+          >
+            <span>🕒</span> 今日记录
+            <span class="text-[11px] text-slate-400 font-mono">2</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- 右侧：切换扎号与检验员信息 -->
+      <div class="flex items-center gap-4">
+        <button onclick="handleQuickSwitchBundle()" class="px-3 py-1.5 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded text-xs font-medium flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+          切换扎号
+        </button>
+
+        <div class="flex items-center gap-2 pl-4 border-l border-slate-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span class="text-xs text-slate-700 font-medium">检验员：<b class="text-slate-900 font-bold">陈秀英 (QC-08 · 裁床组长)</b></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. 主体视图：TAB 1 质检报工 (扎单直接查出件数，对齐方案自动推导) ==================== -->
+  <main id="viewWorkbench" class="max-w-[1360px] mx-auto w-full px-6 py-4 flex-1 flex flex-col gap-3.5">
+    
+    <!-- 卡片 1：工段门禁、扫码寻单与实物生产资产 (真实查出扎单数据) -->
+    <section class="bg-white rounded-lg border border-slate-200 p-4 shadow-2xs space-y-3.5">
+      
+      <!-- 第一行：工段门禁、扫码输入与检验员 -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        
+        <!-- 扫码输入 (扫码枪光标驻留) -->
+        <div class="md:col-span-5 flex items-center gap-2">
+          <span class="text-slate-600 font-bold whitespace-nowrap">扫码识别 · 报检单号:</span>
+          <div class="relative flex-1 flex items-center">
+            <input
+              id="taskNoInput"
+              type="text"
+              value="B202611170001"
+              placeholder="扫码枪扫菲票二维码 / 输入扎包单号..."
+              class="w-full form-input-pc rounded px-2.5 py-1.5 text-xs text-slate-900 font-mono font-bold placeholder-slate-400"
+              onkeydown="if(event.key === 'Enter') handleIdentify()"
+            />
+            <button
+              onclick="handleIdentify()"
+              class="absolute right-1 px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded text-[11px] font-bold transition flex items-center gap-1"
+            >
+              识别带入
+            </button>
+          </div>
+          <span class="text-[11px] text-slate-400 hidden xl:inline">支持扫码枪回车带入</span>
+        </div>
+
+        <!-- 检验工段门禁 (切换工段自动锁定末尾质控点) -->
+        <div class="md:col-span-3 flex items-center gap-2">
+          <span class="text-slate-600 font-bold whitespace-nowrap"><span class="text-red-500">*</span>检验工段:</span>
+          <select id="stageSelect" onchange="onStageChange(this.value)" class="w-full form-input-pc rounded px-2 py-1.5 text-xs bg-white text-slate-800 font-bold border-blue-400 focus:ring-1 focus:ring-blue-400">
+            <option value="CUT">裁剪工段 (裁片完工尾检)</option>
+            <option value="SEW">车缝工段 (半成品流水线下线中检)</option>
+            <option value="PACK">后道工段 (成品整烫包装总检)</option>
+          </select>
+        </div>
+
+        <!-- 对应质控节点 (只读展示，系统自动根据工段末尾锁定) -->
+        <div class="md:col-span-2 flex items-center gap-2">
+          <span class="text-slate-500 font-medium whitespace-nowrap">质控节点:</span>
+          <span id="displayStepName" class="px-2 py-1 rounded bg-slate-100 text-slate-700 font-bold text-xs truncate">
+            自动裁床裁片检验
+          </span>
+        </div>
+
+        <!-- 检验员 (默认当前登录人) -->
+        <div class="md:col-span-2 flex items-center gap-2">
+          <span class="text-slate-500 font-medium whitespace-nowrap"><span class="text-red-500">*</span>检验员:</span>
+          <select class="w-full form-input-pc rounded px-2 py-1.5 text-xs bg-white text-slate-800 font-medium">
+            <option>陈秀英 (QC-08 · 裁床质检组长)</option>
+            <option>王建国 (QC-12 · 车缝巡检员)</option>
+            <option>李秋华 (QC-03 · 后整质检员)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 第二行：扎单数据库真实查出信息 (已移除所有模拟按钮，保持纯正企业级界面) -->
+      <div class="bg-slate-50/80 rounded-md p-3 border border-slate-200/70">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200/60">
+          <div class="flex items-center gap-2 text-slate-600">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span class="font-bold text-slate-700">扎单识别生产信息</span>
+            <span class="text-slate-400">(系统已根据扎包条码查出床扎、款号与辅料 BOM)</span>
+          </div>
+          <span class="text-[11px] text-slate-400 font-mono">工单: SCRW-20261110-00001</span>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+          <div>
+            <span class="text-slate-400 block text-[11px] mb-0.5">产品编码 / 扎号</span>
+            <span id="displayProductCode" class="font-bold text-slate-800 font-mono">PRD-AW26-HD089 · 第 17004 扎 (1床)</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[11px] mb-0.5">产品名称 / 款色尺码</span>
+            <span id="displayProductName" class="font-bold text-slate-800">380g 重磅纯棉落肩卫衣 (雾霾蓝 · L码)</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[11px] mb-0.5">BOM 编码</span>
+            <span id="displayBomCode" class="font-bold text-slate-800 font-mono">BOM-202611-089A</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[11px] mb-0.5">BOM 面辅料名称</span>
+            <span id="displayBomName" class="font-bold text-slate-800">380g 精梳纯棉毛圈布 + 同色高弹螺纹袖口辅料包</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 卡片 2：本扎数量与方案规则抽检核定 (本扎件数直接查出，抽检数按方案固定比例自动对齐) -->
+    <section class="bg-white rounded-lg border border-slate-200 p-4 shadow-2xs">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        
+        <div class="flex items-center gap-8">
+          <!-- 本扎报检量 (扎单查出的固定件数，确权只读展示) -->
+          <div class="flex items-center gap-2">
+            <span class="text-slate-600 font-bold">本扎报检量:</span>
+            <div class="px-3 py-1 bg-slate-100 rounded border border-slate-300 font-mono font-bold text-slate-800 text-xs">
+              <span id="textBundleQty">50</span> 件
+            </div>
+            <span class="text-slate-400">(扎单 `cut_bundle.qty` 查出确权)</span>
+          </div>
+
+          <!-- 实际抽检数 (对齐方案规则自动推算得出，支持质检员向上加抽微调) -->
+          <div class="flex items-center gap-2">
+            <span class="text-slate-600 font-bold"><span class="text-red-500">*</span>实际抽检数:</span>
+            <div class="inline-flex items-center border border-slate-300 rounded overflow-hidden">
+              <button onclick="adjustSample(-1)" class="w-7 h-7 bg-slate-50 hover:bg-slate-100 text-slate-600 font-bold border-r border-slate-200">-</button>
+              <input id="inputSampleQty" type="number" value="5" class="w-14 h-7 text-center font-bold text-slate-800 text-xs focus:outline-none" />
+              <button onclick="adjustSample(1)" class="w-7 h-7 bg-slate-50 hover:bg-slate-100 text-slate-600 font-bold border-l border-slate-200">+</button>
+            </div>
+            <span class="text-slate-400">件</span>
+          </div>
+        </div>
+
+        <!-- 方案对齐说明 (对齐检查每包里的固定比例，无需人工选择) -->
+        <div class="text-xs text-slate-500 flex items-center gap-3">
+          <span>方案抽检标准: <b id="textRuleDesc" class="text-slate-700 font-bold">固定比例 (10%)</b></span>
+          <span class="text-slate-300">|</span>
+          <span>每包建议抽检: <b id="textShouldSample" class="text-blue-600 font-bold font-mono">5 件</b></span>
+          <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium border border-emerald-200/60">
+            ✓ 抽样比例与质检方案已精准对齐
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 卡片 3：质检标准执行明细 (纯正PC高密度两态开关行) -->
+    <section class="bg-white rounded-lg border border-slate-200 p-4 shadow-2xs space-y-3">
+      
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <h3 class="text-xs font-bold text-slate-900">质检标准执行明细</h3>
+          <span id="textItemCount" class="text-slate-400">检验标准共 4 项</span>
+          <span class="text-[11px] text-slate-400 hidden md:inline">
+            默认全部合格通过；若发现不良，直接点选右侧分段开关的「不良」即可录入缺陷件数与拍照凭证
+          </span>
+        </div>
+
+        <button onclick="handleMarkAllPass()" class="px-3 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200/80 flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+          当前已全部合格
+        </button>
+      </div>
+
+      <!-- 质检行容器 -->
+      <div class="space-y-2.5" id="pcQcRowsContainer">
+        <!-- JS 动态注入 -->
+      </div>
+    </section>
+
+    <!-- 卡片 4：底部实时判定看板与最终处置流转 -->
+    <section class="bg-white rounded-lg border border-slate-200 p-4 shadow-2xs space-y-3">
+      
+      <!-- 第一行：质量统计指示与系统判定建议 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        
+        <!-- 缺陷指标统计 -->
+        <div class="flex items-center gap-4 flex-wrap">
+          <span class="text-slate-500 font-medium">致命 <b id="statCrit" class="text-slate-800 font-bold font-mono">0</b></span>
+          <span class="text-slate-500 font-medium">严重 <b id="statMaj" class="text-slate-800 font-bold font-mono">0</b></span>
+          <span class="text-slate-500 font-medium">轻微 <b id="statMin" class="text-slate-800 font-bold font-mono">0</b></span>
+          <span class="px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+            合计不良 <b id="statTotal" class="text-slate-900 font-bold font-mono">0</b> 件
+          </span>
+          <span class="text-slate-500 font-medium">不良率: <b id="statRate" class="text-slate-800 font-bold font-mono">0.00%</b></span>
+        </div>
+
+        <!-- 系统判定建议 -->
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span class="text-slate-600 font-medium">系统判定建议:</span>
+          <span id="sysJudgeText" class="font-bold text-emerald-600">合格放行</span>
+          <span class="text-slate-400">— 所有检验项均在允收标准内，建议合格放行</span>
+        </div>
+      </div>
+
+      <!-- 第二行：最终结论选择与提交按钮 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2.5 border-t border-slate-100">
+        
+        <!-- 最终结论三选一单选组 -->
+        <div class="flex items-center gap-3">
+          <span class="text-slate-700 font-bold">最终结论:</span>
+          <div class="inline-flex rounded p-0.5 bg-slate-100 border border-slate-200">
+            <button id="resPass" onclick="setFinalResult('PASS')" class="px-4 py-1 rounded text-xs font-bold bg-emerald-600 text-white shadow-xs">合格放行</button>
+            <button id="resRework" onclick="setFinalResult('REWORK')" class="px-4 py-1 rounded text-xs font-medium text-slate-600 hover:text-slate-900">返修返工</button>
+            <button id="resScrap" onclick="setFinalResult('SCRAP')" class="px-4 py-1 rounded text-xs font-medium text-slate-600 hover:text-slate-900">报废</button>
+          </div>
+        </div>
+
+        <!-- 操作按钮组 -->
+        <div class="flex items-center gap-2.5">
+          <button onclick="handleResetForm()" class="px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded text-xs font-medium transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            重置单据
+          </button>
+          <button onclick="handleSubmitQc()" class="px-6 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded text-xs font-bold shadow transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 fill-none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            提交检验记录
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 3. 视图：TAB 2 待检工单队列 ==================== -->
+  <main id="viewQueue" class="max-w-[1360px] mx-auto w-full px-6 py-5 flex-1 hidden space-y-4">
+    
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900">待检工单队列</h2>
+        <p class="text-[11px] text-slate-500 mt-0.5">选择车间流转批次进入质检报工，支持裁剪、车缝与后道整烫多工序标准。</p>
+      </div>
+      <div class="text-xs text-slate-400">共 3 批 · 今日已报工 0 批</div>
+    </div>
+
+    <div class="space-y-3">
+      <!-- 队列项 1 -->
+      <div class="bg-white rounded-lg p-4 border border-slate-200 flex items-center justify-between gap-4 hover:border-slate-300 shadow-2xs transition">
+        <div>
+          <div class="flex items-center gap-2 text-[11px] text-slate-400 mb-1">
+            <span class="font-bold text-slate-700">裁剪</span>
+            <span>·</span>
+            <span class="font-mono">B202611170001</span>
+            <span>·</span>
+            <span>一车间 · 1床1扎</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-900">380g 重磅纯棉落肩卫衣</h3>
+            <span class="text-xs font-bold text-slate-600 font-mono">第 17004 扎</span>
+          </div>
+          <div class="text-xs text-slate-500 mt-1 flex items-center gap-3">
+            <span>雾霾蓝 · L码</span>
+            <span>/</span>
+            <span>扎单件数: <b class="text-slate-800">50 件</b></span>
+            <span>/</span>
+            <span>对齐应抽: <b class="text-emerald-600">5 件</b> (固定比例(10%))</span>
+            <span>/</span>
+            <span class="text-slate-400">检验项 4 项</span>
+          </div>
+        </div>
+        <button onclick="selectQueueItem('B202611170001', 'CUT', 50)" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded text-xs font-bold transition flex items-center gap-1">
+          继续当前报工 →
+        </button>
+      </div>
+
+      <!-- 队列项 2 -->
+      <div class="bg-white rounded-lg p-4 border border-slate-200 flex items-center justify-between gap-4 hover:border-slate-300 shadow-2xs transition">
+        <div>
+          <div class="flex items-center gap-2 text-[11px] text-slate-400 mb-1">
+            <span class="font-bold text-slate-700">车缝</span>
+            <span>·</span>
+            <span class="font-mono">B202611170002</span>
+            <span>·</span>
+            <span>二车间 · 缝制B组</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-900">高密斜纹工装夹克</h3>
+            <span class="text-xs font-bold text-slate-600 font-mono">第 17003 扎</span>
+          </div>
+          <div class="text-xs text-slate-500 mt-1 flex items-center gap-3">
+            <span>卡其绿 · XL码</span>
+            <span>/</span>
+            <span>扎单件数: <b class="text-slate-800">30 件</b></span>
+            <span>/</span>
+            <span>对齐应抽: <b class="text-emerald-600">3 件</b> (固定比例(10%))</span>
+            <span>/</span>
+            <span class="text-slate-400">检验项 4 项</span>
+          </div>
+        </div>
+        <button onclick="selectQueueItem('B202611170002', 'SEW', 30)" class="px-5 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded text-xs font-bold transition flex items-center gap-1">
+          开始质检 →
+        </button>
+      </div>
+
+      <!-- 队列项 3 -->
+      <div class="bg-white rounded-lg p-4 border border-slate-200 flex items-center justify-between gap-4 hover:border-slate-300 shadow-2xs transition">
+        <div>
+          <div class="flex items-center gap-2 text-[11px] text-slate-400 mb-1">
+            <span class="font-bold text-slate-700">后道整烫</span>
+            <span>·</span>
+            <span class="font-mono">B202611170003</span>
+            <span>·</span>
+            <span>三车间 · 尾检包装线</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-900">轻盈美利奴羊毛针织衫</h3>
+            <span class="text-xs font-bold text-slate-600 font-mono">第 17002 扎</span>
+          </div>
+          <div class="text-xs text-slate-500 mt-1 flex items-center gap-3">
+            <span>燕麦色 · M码</span>
+            <span>/</span>
+            <span>扎单件数: <b class="text-slate-800">40 件</b></span>
+            <span>/</span>
+            <span>对齐应抽: <b class="text-emerald-600">8 件</b> (加严比例(20%))</span>
+            <span>/</span>
+            <span class="text-slate-400">检验项 3 项</span>
+          </div>
+        </div>
+        <button onclick="selectQueueItem('B202611170003', 'PACK', 40)" class="px-5 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded text-xs font-bold transition flex items-center gap-1">
+          开始质检 →
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 4. 视图：TAB 3 今日记录 ==================== -->
+  <main id="viewHistory" class="max-w-[1360px] mx-auto w-full px-6 py-5 flex-1 hidden space-y-4">
+    
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900">今日质检报工记录</h2>
+        <p class="text-[11px] text-slate-500 mt-0.5">本班次已提交 2 批 · 合格放行 1 批 · 返修返工 1 批 · 报废 0 批</p>
+      </div>
+
+      <div class="inline-flex rounded p-0.5 bg-slate-200/80 text-xs">
+        <button class="px-3 py-1 rounded bg-white text-slate-800 font-bold shadow-2xs">全部</button>
+        <button class="px-3 py-1 rounded text-slate-600 hover:text-slate-900">合格放行</button>
+        <button class="px-3 py-1 rounded text-slate-600 hover:text-slate-900">返修返工</button>
+        <button class="px-3 py-1 rounded text-slate-600 hover:text-slate-900">报废</button>
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <div class="bg-white rounded-lg p-4 border border-slate-200 flex items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 text-[11px] text-slate-400 mb-1">
+            <span class="font-mono text-slate-600 font-bold">14:22</span>
+            <span>·</span>
+            <span>裁剪 / 自动裁床裁片检验</span>
+            <span>·</span>
+            <span class="font-mono">B202611160001</span>
+            <span>·</span>
+            <span>检验员: 陈秀英 (QC-08)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-900">380g 重磅纯棉落肩卫衣</h3>
+            <span class="text-xs font-bold text-slate-600">第 16998 扎 · 炭黑色 · M码</span>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-400 mb-1">实抽 <b class="text-slate-800 font-bold font-mono">5</b>/50件 · 不良 <b class="font-mono">0</b> 件 (0.00%)</div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            ✓ 合格放行
+          </span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg p-4 border border-slate-200 flex items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 text-[11px] text-slate-400 mb-1">
+            <span class="font-mono text-slate-600 font-bold">13:45</span>
+            <span>·</span>
+            <span>车缝 / 流水线半成品中检</span>
+            <span>·</span>
+            <span class="font-mono">B202611150009</span>
+            <span>·</span>
+            <span>检验员: 王建国 (QC-12)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-900">高密斜纹工装夹克</h3>
+            <span class="text-xs font-bold text-slate-600">第 16995 扎 · 深海蓝 · L码</span>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-400 mb-1">实抽 <b class="text-slate-800 font-bold font-mono">3</b>/30件 · 不良 <b class="text-red-600 font-bold font-mono">1</b> 件 (33.33%)</div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+            ⚠️ 返修返工
+          </span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 5. 独立弹窗：登记不良缺陷明细 ==================== -->
+  <div id="pcDefectModal" class="fixed inset-0 bg-black/45 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-lg shadow-xl border border-slate-200 overflow-hidden flex flex-col">
+      
+      <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h4 id="pcModalTitle" class="text-xs font-bold text-slate-800">登记不良缺陷明细 - 裁片刀口与层差</h4>
+        <button onclick="closePcDefectModal()" class="text-slate-400 hover:text-slate-600 text-base font-bold">×</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="space-y-1.5">
+          <label class="block text-slate-700 font-bold"><span class="text-red-500">*</span> 不良品数量 (件):</label>
+          <div class="flex items-center gap-3">
+            <div class="inline-flex items-center border border-slate-300 rounded overflow-hidden">
+              <button onclick="adjustDefectQty(-1)" class="w-8 h-8 bg-slate-50 hover:bg-slate-100 text-slate-600 font-bold border-r border-slate-200">-</button>
+              <input id="modalDefectQty" type="number" value="1" min="1" max="5" class="w-16 h-8 text-center font-bold text-red-600 text-xs focus:outline-none" />
+              <button onclick="adjustDefectQty(1)" class="w-8 h-8 bg-slate-50 hover:bg-slate-100 text-slate-600 font-bold border-l border-slate-200">+</button>
+            </div>
+            <span class="text-[11px] text-slate-400">不得超过本扎抽检量</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-slate-700 font-bold"><span class="text-red-500">*</span> 不良原因 / 缺陷现象 (点选快速填入):</label>
+          <div class="flex flex-wrap gap-1.5 p-2 bg-slate-50 rounded border border-slate-200">
+            <button type="button" onclick="appendReasonTag('刀口不齐/层差>2mm')" class="px-2 py-1 rounded bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-[11px] text-slate-700">+ 刀口不齐/层差>2mm</button>
+            <button type="button" onclick="appendReasonTag('跳针/断线')" class="px-2 py-1 rounded bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-[11px] text-slate-700">+ 跳针/断线</button>
+            <button type="button" onclick="appendReasonTag('表面抽纱/疵点')" class="px-2 py-1 rounded bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-[11px] text-slate-700">+ 表面抽纱/疵点</button>
+            <button type="button" onclick="appendReasonTag('同扎明显色差')" class="px-2 py-1 rounded bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-[11px] text-slate-700">+ 同扎明显色差</button>
+            <button type="button" onclick="appendReasonTag('污渍/油污')" class="px-2 py-1 rounded bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-[11px] text-slate-700">+ 污渍/油污</button>
+          </div>
+          <textarea
+            id="modalDefectReason"
+            rows="2"
+            placeholder="请输入详细不良现象描述，如：第3层与第5层对位刀口相差3mm..."
+            class="w-full form-input-pc rounded p-2 text-xs text-slate-800 placeholder-slate-400"
+          ></textarea>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-slate-700 font-bold">现场照片 / 凭证 (选填):</label>
+          <div class="flex items-center gap-2">
+            <button onclick="simulatePhotoUpload()" class="px-3 py-1.5 border border-dashed border-slate-300 hover:border-blue-500 rounded text-slate-600 hover:text-blue-600 text-xs flex items-center gap-1">
+              📷 点击上传照片
+            </button>
+            <div id="photoWall" class="flex items-center gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2.5">
+        <button onclick="closePcDefectModal()" class="px-3.5 py-1.5 border border-slate-300 hover:bg-slate-100 text-slate-700 rounded text-xs font-medium">取消</button>
+        <button onclick="savePcDefectModal()" class="px-4 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded text-xs font-bold shadow-xs">确认登记不良</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. 数据与逻辑脚本 ==================== -->
+  <script>
+    // 扎单查出数据模拟与工段标准项库
+    const stageItemsMap = {
+      CUT: {
+        stepName: '自动裁床裁片检验',
+        ruleDesc: '固定比例 (10%)',
+        rate: 0.10,
+        bundleQty: 50,
+        items: [
+          { id: 'cut_1', index: '01', name: '裁片刀口与层差', tag: '严重缺陷项', code: 'CUT_EDGE', acText: '允收 Ac <= 1 件', desc: '上下层裁片层差不超过2mm，对位刀口清晰对齐吻合', hasDefect: false, defectQty: 0, defectReason: '' },
+          { id: 'cut_2', index: '02', name: '裁片抽纱/破损/疵点', tag: '严重缺陷项', code: 'CUT_FLAW', acText: '允收 Ac <= 1 件', desc: '裁片表面无断纱、跳纱、破洞与明显织疵', hasDefect: false, defectQty: 0, defectReason: '' },
+          { id: 'cut_3', index: '03', name: '同批/同扎色差与顺向', tag: '严重缺陷项', code: 'CUT_COLOR', acText: '允收 Ac <= 1 件', desc: '同件裁片倒顺毛一致，条格对齐，同扎裁片无阴阳色差', hasDefect: false, defectQty: 0, defectReason: '' },
+          { id: 'cut_4', index: '04', name: '裁片关键部位尺寸', tag: '严重缺陷项', code: 'CUT_SIZE', acText: '允收 Ac <= 1 件', desc: '裁片衣长、胸围、领圈与样板吻合，公差 <= 1.5mm', hasDefect: false, defectQty: 0, defectReason: '' }
+        ]
+      },
+      SEW: {
+        stepName: '车缝半成品流水线中检',
+        ruleDesc: '固定比例 (10%)',
+        rate: 0.10,
+        bundleQty: 30,
+        items: [
+          { id: 'sew_1', index: '01', name: '安全隐患 (断针/尖锐异物)', tag: '致命缺陷项', code: 'SEW_NEEDLE', acText: '允收 Ac <= 0 件', desc: '成衣与夹层无遗留断针、大头针、拉链尖刺等安全隐患', hasDefect: false, defectQty: 0, defectReason: '' },
+          { id: 'sew_2', index: '02', name: '止口与明线针距', tag: '严重缺陷项', code: 'SEW_STITCH', acText: '允收 Ac <= 1 件', desc: '明线顺直无跳针、断线、浮线，针距符合 11-12针/3cm', hasDefect: false, defectQty: 0, defectReason: '' },
+          { id: 'sew_3', index: '03', name: '领口与袖口对称度', tag: '严重缺陷项', code: 'SEW_COLLAR', acText: '允收 Ac <= 1 件', desc: '左右领尖对称、袖口高低差 <= 3mm，无扭曲起皱', hasDefect: false, defectQty: 0, defectReason: '' },
+          { id: 'sew_4', index: '04', name: '线头与辅料清洁度', tag: '轻微缺陷项', code: 'SEW_THREAD', acText: '允收 Ac <= 3 件', desc: '表面及内里线头修剪干净 (<= 5mm)，无粉印与油污', hasDefect: false, defectQty: 0, defectReason: '' }
+        ]
+      },
+      PACK: {
+        stepName: '成品包装整烫总检',
+        ruleDesc: '加严比例 (20%)',
+        rate: 0.20,
+        bundleQty: 40,
+        items: [
+          { id: 'pack_1', index: '01', name: '成衣整烫外观与平服度', tag: '严重缺陷项', code: 'PACK_IRON', acText: '允收 Ac <= 1 件', desc: '整烫平整无极光、死褶、波浪纹与明显水渍', hasDefect: false, defectQty: 0, defectReason: '' },
+          { id: 'pack_2', index: '02', name: '主唛/洗水唛/吊牌准确性', tag: '严重缺陷项', code: 'PACK_LABEL', acText: '允收 Ac <= 0 件', desc: '款号、尺码、产地标与货号吊牌完全对齐', hasDefect: false, defectQty: 0, defectReason: '' },
+          { id: 'pack_3', index: '03', name: '成品规格关键尺寸核对', tag: '严重缺陷项', code: 'PACK_SIZE', acText: '允收 Ac <= 1 件', desc: '衣长、胸围、肩宽实测符合大货规格允差', hasDefect: false, defectQty: 0, defectReason: '' }
+        ]
+      }
+    };
+
+    let currentStage = 'CUT';
+    let currentRows = JSON.parse(JSON.stringify(stageItemsMap.CUT.items));
+    let currentEditingRow = null;
+
+    function onStageChange(stage) {
+      currentStage = stage;
+      const config = stageItemsMap[stage] || stageItemsMap.CUT;
+      currentRows = JSON.parse(JSON.stringify(config.items));
+
+      document.getElementById('displayStepName').innerText = config.stepName;
+      document.getElementById('textRuleDesc').innerText = config.ruleDesc;
+      document.getElementById('textItemCount').innerText = `检验标准共 ${currentRows.length} 项`;
+      document.getElementById('textBundleQty').innerText = config.bundleQty;
+
+      calcSampleQty();
+      renderPcRows();
+    }
+
+    function renderPcRows() {
+      const container = document.getElementById('pcQcRowsContainer');
+      container.innerHTML = '';
+
+      currentRows.forEach(row => {
+        const itemBox = document.createElement('div');
+        itemBox.className = `p-3.5 rounded border transition-all flex flex-col md:flex-row md:items-center justify-between gap-3 ${
+          row.hasDefect
+            ? 'bg-red-50/70 border-red-200'
+            : 'bg-white border-slate-200 hover:border-slate-300'
+        }`;
+
+        itemBox.innerHTML = `
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1 flex-wrap">
+              <span class="text-xs font-mono font-bold text-slate-400">${row.index}</span>
+              <span class="text-xs font-bold text-slate-900">${row.name}</span>
+              <span class="text-[11px] font-bold ${
+                row.tag.includes('致命') ? 'text-red-700 bg-red-50 border-red-200' :
+                row.tag.includes('严重') ? 'text-amber-700 bg-amber-50 border-amber-200' :
+                'text-slate-600 bg-slate-50 border-slate-200'
+              } px-1.5 py-0.2 rounded border">${row.tag}</span>
+              <span class="text-[10px] font-mono text-slate-400">${row.code}</span>
+              <span class="text-[11px] text-slate-400">${row.acText}</span>
+            </div>
+            <div class="text-xs text-slate-500">${row.desc}</div>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="segmented-btn-group">
+              <button
+                type="button"
+                onclick="setRowPassState('${row.id}')"
+                class="btn-segmented ${!row.hasDefect ? 'active-pass' : 'inactive'}"
+              >
+                <span>✓</span> 合格
+              </button>
+              <button
+                type="button"
+                onclick="openDefectModalForRow('${row.id}')"
+                class="btn-segmented ${row.hasDefect ? 'active-defect' : 'inactive'}"
+              >
+                <span>✕</span> 不良
+              </button>
+            </div>
+
+            ${
+              row.hasDefect
+                ? `<div onclick="openDefectModalForRow('${row.id}')" class="cursor-pointer px-2.5 py-1 rounded bg-red-100/80 border border-red-200 text-red-700 text-[11px] font-medium flex items-center gap-1.5 hover:bg-red-200 transition">
+                    <span>不良 <b>${row.defectQty}</b> 件: ${row.defectReason || '未填写原因'}</span>
+                    <span class="text-[10px] text-red-900 font-bold underline">修改</span>
+                   </div>`
+                : ''
+            }
+          </div>
+        `;
+        container.appendChild(itemBox);
+      });
+
+      updateMetrics();
+    }
+
+    function setRowPassState(rowId) {
+      const row = currentRows.find(r => r.id === rowId);
+      if (row) {
+        row.hasDefect = false;
+        row.defectQty = 0;
+        row.defectReason = '';
+        renderPcRows();
+      }
+    }
+
+    function openDefectModalForRow(rowId) {
+      currentEditingRow = currentRows.find(r => r.id === rowId);
+      if (!currentEditingRow) return;
+
+      document.getElementById('pcModalTitle').innerText = `登记不良缺陷明细 - ${currentEditingRow.name}`;
+      document.getElementById('modalDefectQty').value = currentEditingRow.defectQty > 0 ? currentEditingRow.defectQty : 1;
+      document.getElementById('modalDefectReason').value = currentEditingRow.defectReason || '';
+      document.getElementById('pcDefectModal').classList.remove('hidden');
+    }
+
+    function closePcDefectModal() {
+      document.getElementById('pcDefectModal').classList.add('hidden');
+      currentEditingRow = null;
+    }
+
+    function adjustDefectQty(delta) {
+      const input = document.getElementById('modalDefectQty');
+      const sampleMax = parseInt(document.getElementById('inputSampleQty').value || '5', 10);
+      let val = parseInt(input.value || '1', 10) + delta;
+      if (val < 1) val = 1;
+      if (val > sampleMax) val = sampleMax;
+      input.value = val;
+    }
+
+    function appendReasonTag(tag) {
+      const textarea = document.getElementById('modalDefectReason');
+      if (!textarea.value.trim()) {
+        textarea.value = tag;
+      } else if (!textarea.value.includes(tag)) {
+        textarea.value += '，' + tag;
+      }
+    }
+
+    function simulatePhotoUpload() {
+      const wall = document.getElementById('photoWall');
+      wall.innerHTML = `
+        <div class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[11px] border border-blue-200 font-mono">
+          已附1张现场凭证照片.jpg
+        </div>
+      `;
+    }
+
+    function savePcDefectModal() {
+      if (currentEditingRow) {
+        const qty = parseInt(document.getElementById('modalDefectQty').value || '1', 10);
+        const reason = document.getElementById('modalDefectReason').value.trim();
+        currentEditingRow.hasDefect = true;
+        currentEditingRow.defectQty = qty;
+        currentEditingRow.defectReason = reason;
+      }
+      closePcDefectModal();
+      renderPcRows();
+    }
+
+    function handleMarkAllPass() {
+      currentRows.forEach(r => {
+        r.hasDefect = false;
+        r.defectQty = 0;
+        r.defectReason = '';
+      });
+      renderPcRows();
+    }
+
+    function updateMetrics() {
+      const totalDefects = currentRows.reduce((sum, r) => sum + (r.hasDefect ? r.defectQty : 0), 0);
+      const critDefects = currentRows.filter(r => r.tag.includes('致命')).reduce((sum, r) => sum + (r.hasDefect ? r.defectQty : 0), 0);
+      const majDefects = currentRows.filter(r => r.tag.includes('严重')).reduce((sum, r) => sum + (r.hasDefect ? r.defectQty : 0), 0);
+      const minDefects = currentRows.filter(r => r.tag.includes('轻微')).reduce((sum, r) => sum + (r.hasDefect ? r.defectQty : 0), 0);
+
+      const sampleQty = parseInt(document.getElementById('inputSampleQty').value || '5', 10);
+      const rate = sampleQty > 0 ? ((totalDefects * 100) / sampleQty).toFixed(2) : '0.00';
+
+      document.getElementById('statCrit').innerText = critDefects;
+      document.getElementById('statMaj').innerText = majDefects;
+      document.getElementById('statMin').innerText = minDefects;
+      document.getElementById('statTotal').innerText = totalDefects;
+      document.getElementById('statRate').innerText = `${rate}%`;
+
+      const sysJudge = document.getElementById('sysJudgeText');
+      if (totalDefects === 0) {
+        sysJudge.innerText = '合格放行';
+        sysJudge.className = 'font-bold text-emerald-600';
+        setFinalResult('PASS');
+      } else {
+        sysJudge.innerText = '返修返工';
+        sysJudge.className = 'font-bold text-amber-600';
+        setFinalResult('REWORK');
+      }
+    }
+
+    function setFinalResult(res) {
+      const p = document.getElementById('resPass');
+      const r = document.getElementById('resRework');
+      const s = document.getElementById('resScrap');
+
+      p.className = res === 'PASS' ? 'px-4 py-1 rounded text-xs font-bold bg-emerald-600 text-white shadow-xs' : 'px-4 py-1 rounded text-xs font-medium text-slate-600 hover:text-slate-900';
+      r.className = res === 'REWORK' ? 'px-4 py-1 rounded text-xs font-bold bg-amber-600 text-white shadow-xs' : 'px-4 py-1 rounded text-xs font-medium text-slate-600 hover:text-slate-900';
+      s.className = res === 'SCRAP' ? 'px-4 py-1 rounded text-xs font-bold bg-red-600 text-white shadow-xs' : 'px-4 py-1 rounded text-xs font-medium text-slate-600 hover:text-slate-900';
+    }
+
+    function switchMainTab(tab) {
+      document.getElementById('viewWorkbench').classList.toggle('hidden', tab !== 'workbench');
+      document.getElementById('viewQueue').classList.toggle('hidden', tab !== 'queue');
+      document.getElementById('viewHistory').classList.toggle('hidden', tab !== 'history');
+
+      const btnW = document.getElementById('tabBtnWorkbench');
+      const btnQ = document.getElementById('tabBtnQueue');
+      const btnH = document.getElementById('tabBtnHistory');
+
+      btnW.className = tab === 'workbench' ? 'h-full border-b-2 border-blue-600 text-blue-600 font-bold text-xs flex items-center gap-1.5 transition' : 'h-full border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-medium text-xs flex items-center gap-1.5 transition';
+      btnQ.className = tab === 'queue' ? 'h-full border-b-2 border-blue-600 text-blue-600 font-bold text-xs flex items-center gap-1.5 transition' : 'h-full border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-medium text-xs flex items-center gap-1.5 transition';
+      btnH.className = tab === 'history' ? 'h-full border-b-2 border-blue-600 text-blue-600 font-bold text-xs flex items-center gap-1.5 transition' : 'h-full border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-medium text-xs flex items-center gap-1.5 transition';
+    }
+
+    function selectQueueItem(code, stage, bundleQty) {
+      document.getElementById('taskNoInput').value = code;
+      document.getElementById('stageSelect').value = stage;
+      onStageChange(stage);
+      document.getElementById('textBundleQty').innerText = bundleQty;
+      calcSampleQty();
+      switchMainTab('workbench');
+    }
+
+    function handleIdentify() {
+      alert('已识别单号并从扎单库 (cut_bundle) 查出本扎件数，并根据方案自动推导抽检件数！');
+    }
+
+    function adjustSample(delta) {
+      const input = document.getElementById('inputSampleQty');
+      const maxQty = parseInt(document.getElementById('textBundleQty').innerText || '50', 10);
+      let val = parseInt(input.value || '5', 10) + delta;
+      if (val < 1) val = 1;
+      if (val > maxQty) val = maxQty;
+      input.value = val;
+      updateMetrics();
+    }
+
+    function calcSampleQty() {
+      const bundleQty = parseInt(document.getElementById('textBundleQty').innerText || '50', 10);
+      const stageConfig = stageItemsMap[currentStage] || stageItemsMap.CUT;
+      const should = Math.ceil(bundleQty * stageConfig.rate);
+      document.getElementById('inputSampleQty').value = should;
+      document.getElementById('textShouldSample').innerText = `${should} 件`;
+      updateMetrics();
+    }
+
+    function handleResetForm() {
+      if (confirm('确认重置当前报检表单数据？')) {
+        handleMarkAllPass();
+      }
+    }
+
+    function handleSubmitQc() {
+      alert('质检记录已成功提交并同步至车间质检台账！');
+    }
+
+    function handleQuickSwitchBundle() {
+      alert('已触发扎号快速切换，光标已重新锁定至扫码枪输入框！');
+      document.getElementById('taskNoInput').focus();
+    }
+
+    // 初始化运行
+    onStageChange('CUT');
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/x-icon" href="/src/assets/favicon.ico" />
+    <title>衣帮帮 · 制衣 MES</title>
+    <script>
+      /* 首屏即确定视觉方案与织物密度，避免样式闪烁；旧默认值「素雅本白」零暗纹，升级为原型主视觉方案 */
+      (function () {
+        var valid = ['botanical', 'nordic', 'cashmere', 'glacier', 'plain'];
+        var scheme = 'botanical';
+        var weight = 'standard';
+        try {
+          var saved = localStorage.getItem('ybb-theme-scheme');
+          if (!localStorage.getItem('ybb-theme-v2') && (saved === null || saved === 'plain')) {
+            saved = 'botanical';
+            localStorage.setItem('ybb-theme-scheme', saved);
+          }
+          localStorage.setItem('ybb-theme-v2', '1');
+          if (valid.indexOf(saved) >= 0) scheme = saved;
+          if (localStorage.getItem('ybb-theme-fabric-weight') === 'heavyweight') weight = 'heavyweight';
+        } catch (e) { /* 隐私模式忽略 */ }
+        document.documentElement.setAttribute('data-scheme', scheme);
+        document.documentElement.setAttribute('data-fabric-weight', weight);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

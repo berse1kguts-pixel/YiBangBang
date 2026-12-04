@@ -1,0 +1,4 @@
+﻿id	tenant_id	batch_no	cut_plan_id	cut_plan_no	schedule_no	bed_id	bed_no	product_number	product_name	bundle_count	total_qty	status	remark	created_by	created_time	updated_time
+1	1001	FBL202611171504	7	CUT20261117002	SCH20261116001	9	1	SP00003	T恤（红色）	7	357.00	VOID	历史分包数据回填	企业管理员	2026-11-17 15:04:53	2026-11-17 15:44:29
+2	1001	FBL202611171510	7	CUT20261117002	SCH20261116001	9	1	SP00003	T恤（红色）	3	143.00	VOID	历史分包数据回填（已作废）	企业管理员	2026-11-17 15:10:09	2026-11-17 15:15:05
+7	1001	FB202611170001	7	CUT20261117002	SCH20261116001	9	1	SP00003	T恤（红色）	20	1000.00	NORMAL	NULL	企业管理员	2026-11-17 15:44:54	2026-11-17 15:44:52

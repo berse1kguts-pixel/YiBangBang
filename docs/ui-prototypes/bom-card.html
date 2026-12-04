@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOM 专属展示卡片 · 设计稿 v1</title>
+<style>
+:root {
+  /* 对齐 ybb-frontend/src/styles/theme.css 的浅色主题变量 */
+  --bg-canvas: #f1f5f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f4f7fb;
+  --border-subtle: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text-primary: #090d16;
+  --text-secondary: #1e293b;
+  --text-muted: #64748b;
+  --radius-card: 16px;
+  --shadow-card: 0 2px 6px rgba(15, 23, 42, .04), inset 0 1px 0 rgba(255,255,255,.9);
+  --shadow-float: 0 20px 32px -8px rgba(15,23,42,.12), 0 4px 12px -2px rgba(15,23,42,.06);
+
+  /* 服装材质层：仅用于织唛条 / 装饰，绝不铺到正文 */
+  --sage-900: #1c4a3a;
+  --sage-700: #2c6a51;
+  --sage-500: #4e8c6d;
+  --sage-100: #e7f0ea;
+  --sage-050: #f2f7f3;
+  --selvedge: #a8542a;
+  --stitch: rgba(21, 96, 66, .30);
+  --warning: #b45309;
+  --warning-bg: #fffbeb;
+  --neutral: #475569;
+  --neutral-bg: #f1f5f9;
+
+  --font: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 40px 28px 72px;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+.page { max-width: 980px; margin: 0 auto; }
+
+.page-head { margin-bottom: 34px; }
+.eyebrow {
+  display: inline-block; font-size: 11px; letter-spacing: .18em; font-weight: 700;
+  color: var(--sage-700); text-transform: uppercase; margin-bottom: 10px;
+}
+.page-head h1 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.02em; }
+.page-head p { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.7; }
+.page-head .meta { margin-top: 12px; font-size: 12px; color: var(--text-muted); }
+.page-head .meta code { font-family: var(--mono); background: #fff; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border-subtle); }
+
+.stage { margin-bottom: 46px; }
+.stage-label {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  font-size: 12px; font-weight: 700; color: var(--text-secondary); letter-spacing: .04em;
+}
+.stage-label .num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 6px;
+  background: var(--sage-900); color: #fff; font-size: 11px; font-family: var(--mono);
+}
+.stage-label .hint { font-weight: 400; color: var(--text-muted); letter-spacing: 0; }
+
+/* ============================================================
+   BOM CARD · 本体
+   ============================================================ */
+.bom-card {
+  position: relative;
+  background: var(--bg-surface);           /* 正文纯白实底，无透明度、无纹理盖字 */
+  border: 1px solid #dfe7e3;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+
+/* 织唛条：全卡唯一带织物纹理的区域 */
+.woven {
+  position: relative;
+  height: 34px;
+  padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  background-color: var(--sage-900);
+  background-image:
+    repeating-linear-gradient(-45deg, transparent 0 3px, rgba(255,255,255,.055) 3px 4px),
+    repeating-linear-gradient(0deg, transparent 0 2px, rgba(0,0,0,.10) 2px 3px),
+    linear-gradient(100deg, var(--sage-900) 0%, var(--sage-700) 62%, var(--sage-900) 100%);
+  color: rgba(255,255,255,.92);
+}
+/* 赤耳：织唛上下两条细织边 */
+.woven::before, .woven::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 3px;
+  background: repeating-linear-gradient(90deg, var(--selvedge) 0 5px, #f5e6d8 5px 7px, var(--selvedge) 7px 12px);
+  opacity: .9;
+}
+.woven::before { top: 0; }
+.woven::after { bottom: 0; }
+.woven .brand {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .16em;
+  display: flex; align-items: center; gap: 9px;
+}
+.woven .brand .mark {
+  width: 13px; height: 13px; border: 1.5px solid rgba(255,255,255,.85);
+  border-radius: 2px; transform: rotate(45deg); display: inline-block;
+}
+.woven .label-type {
+  font-size: 10px; letter-spacing: .1em; color: rgba(255,255,255,.72);
+  display: flex; align-items: center; gap: 6px;
+}
+.woven .label-type i {
+  width: 5px; height: 5px; background: #e8c9a8; border-radius: 50%; display: inline-block;
+}
+
+/* 状态 accent：顶部 2px 细线 */
+.bom-card::before {
+  content: ""; position: absolute; top: 34px; left: 0; right: 0; height: 2px;
+  background: var(--sage-500); z-index: 2;
+}
+.bom-card.is-review::before { background: var(--warning); }
+.bom-card.is-unbound::before { background: var(--border-strong); }
+
+/* 头部：成衣身份 */
+.card-head {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 20px 20px 16px;
+}
+.garment-mark {
+  flex: none; width: 64px; height: 64px; border-radius: 12px;
+  background: var(--sage-050);
+  border: 1px solid #d8e7dd;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--sage-700);
+}
+.garment-mark svg { width: 38px; height: 38px; }
+.head-main { flex: 1; min-width: 0; }
+.head-row1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bom-no {
+  font-family: var(--mono); font-size: 21px; font-weight: 700;
+  letter-spacing: -.02em; color: var(--text-primary); line-height: 1.2;
+}
+.ver-tag, .status-tag {
+  font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 5px;
+  font-family: var(--mono); letter-spacing: .02em; white-space: nowrap;
+}
+.ver-tag { background: #eef4ff; color: #1e3a8a; border: 1px solid #cbdcff; }
+.status-tag { display: inline-flex; align-items: center; gap: 5px; }
+.status-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status-tag.bound { background: var(--sage-100); color: var(--sage-900); border: 1px solid #c9dfd0; }
+.status-tag.review { background: var(--warning-bg); color: var(--warning); border: 1px solid #fcd9a1; }
+.status-tag.unbound { background: var(--neutral-bg); color: var(--neutral); border: 1px solid #d9e1ea; }
+
+.product-name {
+  margin: 7px 0 0; font-size: 14px; font-weight: 600; color: var(--text-secondary);
+  letter-spacing: .01em;
+}
+.sub-line {
+  margin-top: 7px; font-size: 12px; color: var(--text-muted);
+  display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+}
+.sub-line .mono { font-family: var(--mono); color: var(--text-secondary); }
+.sub-line .sep { color: var(--border-strong); }
+
+/* 头部右侧：工艺大类分布，填满留白且承载真实信息 */
+.head-side {
+  flex: none; width: 232px; align-self: center;
+  padding: 11px 13px; border-radius: 10px;
+  background: var(--sage-050); border: 1px solid #dce9e0;
+}
+.head-side .hs-label { font-size: 10.5px; color: var(--text-muted); margin-bottom: 9px; letter-spacing: .02em; }
+.head-side .hs-bar { display: flex; height: 7px; gap: 2px; }
+.head-side .hs-bar i { display: block; border-radius: 2px; }
+.head-side .hs-bar .cut  { background: #c99a5b; }
+.head-side .hs-bar .sew  { background: var(--sage-500); }
+.head-side .hs-bar .pack { background: #7d9bb5; }
+.head-side .hs-legend {
+  margin-top: 9px; font-size: 10.5px; color: var(--text-muted);
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.head-side .hs-legend b { color: var(--text-secondary); font-weight: 700; white-space: nowrap; }
+.bom-card--slim .head-side, .bom-card--compact .head-side { display: none; }
+
+/* 贡针缝线分隔 */
+.stitch-divider {
+  position: relative; height: 1px; margin: 0 20px;
+  border-top: 1px dashed var(--stitch);
+}
+.stitch-divider::after {
+  content: ""; position: absolute; top: -3px; left: 50%; width: 7px; height: 7px;
+  background: var(--bg-surface); border: 1px dashed var(--stitch); transform: translateX(-50%) rotate(45deg);
+}
+
+/* 指标区：每一项都必须有决策价值 */
+.metrics {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  padding: 15px 20px 17px; gap: 0;
+}
+.metric { padding: 2px 12px; border-right: 1px solid #edf1f4; }
+.metric:first-child { padding-left: 0; }
+.metric:last-child { border-right: none; padding-right: 0; }
+.metric .k { font-size: 10.5px; color: var(--text-muted); letter-spacing: .04em; margin-bottom: 6px; }
+.metric .v { font-size: 15px; font-weight: 700; color: var(--text-primary); line-height: 1.25; }
+.metric .v.small { font-size: 13px; }
+.metric .v.mono { font-family: var(--mono); }
+.metric .v .unit { font-size: 11px; font-weight: 500; color: var(--text-muted); margin-left: 2px; }
+.swatch {
+  display: inline-block; width: 11px; height: 11px; border-radius: 3px;
+  background: #c0392b; border: 1px solid rgba(0,0,0,.12); margin-right: 6px; vertical-align: -1px;
+}
+.size-chip {
+  display: inline-block; min-width: 30px; text-align: center;
+  padding: 2px 7px; border: 1px solid #d6c9ea; background: #f7f2fd;
+  color: #6b3fa0; border-radius: 5px; font-weight: 700; font-size: 12px;
+}
+.ratio-bar {
+  margin-top: 6px; height: 4px; border-radius: 3px; background: #edf1f4; overflow: hidden;
+}
+.ratio-bar i { display: block; height: 100%; width: 48%; background: var(--sage-500); border-radius: 3px; }
+
+/* 卡片页脚 */
+.card-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 20px; background: var(--bg-subtle);
+  border-top: 1px solid #edf1f4;
+  font-size: 11.5px; color: var(--text-muted);
+}
+.card-foot .sync { display: flex; align-items: center; gap: 7px; }
+.card-foot .sync i {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--sage-500); display: inline-block;
+}
+.card-foot .formula {
+  color: var(--sage-700); font-weight: 600; display: flex; align-items: center; gap: 6px;
+}
+.card-foot .formula .arrow { font-family: var(--mono); }
+
+/* 尺寸标注 */
+.annot {
+  margin-top: 12px; font-size: 11.5px; color: var(--text-muted); line-height: 1.8;
+  padding-left: 2px;
+}
+.annot b { color: var(--text-secondary); font-weight: 600; }
+
+/* 三状态并排（slim 变体） */
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.bom-card--slim .woven { height: 24px; padding: 0 12px; }
+.bom-card--slim::before { top: 24px; }
+.bom-card--slim .woven .brand { font-size: 9px; letter-spacing: .1em; }
+.bom-card--slim .woven .label-type { display: none; }
+.bom-card--slim .card-head { padding: 13px 14px 11px; gap: 11px; }
+.bom-card--slim .garment-mark { width: 40px; height: 40px; border-radius: 9px; }
+.bom-card--slim .garment-mark svg { width: 24px; height: 24px; }
+.bom-card--slim .bom-no { font-size: 16px; }
+.bom-card--slim .product-name { font-size: 12px; margin-top: 5px; }
+.bom-card--slim .sub-line { font-size: 11px; margin-top: 5px; }
+.bom-card--slim .stitch-divider { margin: 0 14px; }
+.bom-card--slim .metrics { grid-template-columns: repeat(3, 1fr); padding: 11px 14px 12px; }
+.bom-card--slim .metric:nth-child(3) { border-right: none; }
+.bom-card--slim .metric .v { font-size: 13px; }
+.bom-card--slim .card-foot { padding: 8px 14px; font-size: 10.5px; }
+.trio .cap { margin-top: 8px; font-size: 11px; color: var(--text-muted); text-align: center; }
+
+/* 紧凑态：列表行 hover 快速预览 */
+.compact-row { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+.bom-card--compact { width: 320px; border-radius: 12px; }
+.bom-card--compact::before { top: 0; height: 3px; }
+.bom-card--compact .card-head { padding: 12px 14px; gap: 11px; align-items: center; }
+.bom-card--compact .garment-mark { width: 36px; height: 36px; border-radius: 8px; }
+.bom-card--compact .garment-mark svg { width: 22px; height: 22px; }
+.bom-card--compact .bom-no { font-size: 15px; }
+.bom-card--compact .head-row1 { gap: 7px; }
+.bom-card--compact .status-tag { font-size: 10px; padding: 2px 7px; }
+.bom-card--compact .product-name { font-size: 12px; margin-top: 4px; }
+.bom-card--compact .sub-line { margin-top: 6px; font-size: 11px; }
+.bom-card--compact .card-foot { display: none; }
+.bom-card--compact .mini-metrics {
+  display: flex; gap: 0; border-top: 1px dashed var(--stitch); margin: 0 14px; padding: 9px 0 11px;
+}
+.bom-card--compact .mini-metrics span { flex: 1; text-align: center; font-size: 11px; color: var(--text-secondary); border-right: 1px solid #edf1f4; }
+.bom-card--compact .mini-metrics span:last-child { border-right: none; }
+.bom-card--compact .mini-metrics b { display: block; font-size: 12px; color: var(--text-primary); margin-bottom: 2px; }
+.usage-note { flex: 1; min-width: 260px; padding-top: 4px; }
+.usage-note h4 { margin: 0 0 10px; font-size: 13px; color: var(--text-secondary); }
+.usage-note ul { margin: 0; padding-left: 18px; color: var(--text-muted); font-size: 12px; line-height: 2; }
+
+/* ============================================================
+   BOM 卡片列表（小卡，直接露出子料） + 弹出详情大卡
+   ============================================================ */
+.card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+
+.bom-mini {
+  position: relative; display: flex; flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid #dfe7e3; border-radius: 14px;
+  box-shadow: var(--shadow-card); overflow: hidden; cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.bom-mini:hover { transform: translateY(-3px); box-shadow: var(--shadow-float); border-color: #bfd6c8; }
+.bom-mini .mini-bar { height: 3px; background: var(--sage-500); }
+.bom-mini.is-review .mini-bar { background: var(--warning); }
+.bom-mini.is-unbound .mini-bar { background: var(--border-strong); }
+
+.bom-mini .mini-head { display: flex; gap: 11px; padding: 13px 14px 10px; }
+.bom-mini .garment-mark { width: 42px; height: 42px; border-radius: 9px; }
+.bom-mini .garment-mark svg { width: 26px; height: 26px; }
+.bom-mini .bom-no { font-size: 15px; }
+.bom-mini .product-name { font-size: 12px; margin-top: 4px; }
+.bom-mini .sub-line { font-size: 10.5px; margin-top: 5px; gap: 6px; }
+.bom-mini .ver-tag, .bom-mini .status-tag { font-size: 9.5px; padding: 2px 6px; }
+
+/* 小卡里的子料缩略 */
+.subs-mini { margin: 0 14px; padding: 9px 0 12px; border-top: 1px dashed var(--stitch); }
+.subs-mini .cap-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+.subs-mini .cap { font-size: 10px; color: var(--text-muted); letter-spacing: .04em; }
+.subs-mini .cnt { font-size: 10px; color: var(--sage-700); font-weight: 700; }
+.sub-row { display: flex; align-items: baseline; gap: 5px; padding: 3.5px 0; font-size: 11.5px; }
+.sub-row .nm { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
+.sub-row .dots { flex: 1 1 auto; min-width: 6px; border-bottom: 1px dotted #cbd5e1; transform: translateY(-3px); }
+.sub-row .qt { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--text-primary); white-space: nowrap; }
+.sub-row .qt em { font-style: normal; font-weight: 500; font-size: 9.5px; color: var(--text-muted); margin-left: 1px; }
+.sub-more { font-size: 10.5px; color: var(--sage-700); font-weight: 600; padding: 6px 0 0; }
+
+.bom-mini .mini-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 14px; margin-top: auto;
+  background: var(--bg-subtle); border-top: 1px solid #edf1f4;
+  font-size: 10.5px; color: var(--text-muted);
+}
+.bom-mini .mini-foot .go { color: var(--sage-700); font-weight: 700; }
+
+/* 弹层 */
+.overlay {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  padding: 28px 18px; background: rgba(15, 23, 42, .44);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  opacity: 0; visibility: hidden;
+  transition: opacity .2s ease, visibility .2s ease;
+}
+.overlay.open { opacity: 1; visibility: visible; }
+.overlay .bom-card {
+  width: 880px; max-width: 100%; max-height: 88vh; overflow-y: auto;
+  transform: scale(.955) translateY(10px);
+  transition: transform .24s cubic-bezier(.2,.8,.3,1);
+  box-shadow: 0 32px 64px -16px rgba(15,23,42,.34);
+}
+.overlay.open .bom-card { transform: none; }
+/* overflow-y:auto 会破坏圆角裁切，单独给首尾块补圆角 */
+.overlay .bom-card .woven {
+  border-top-left-radius: var(--radius-card);
+  border-top-right-radius: var(--radius-card);
+}
+.overlay .bom-card .card-foot {
+  border-bottom-left-radius: var(--radius-card);
+  border-bottom-right-radius: var(--radius-card);
+}
+.overlay .woven .right { display: flex; align-items: center; gap: 10px; }
+.overlay .woven .close {
+  width: 20px; height: 20px; border-radius: 5px; border: 1px solid rgba(255,255,255,.32);
+  background: rgba(255,255,255,.10); color: #fff; font-size: 13px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  font-family: var(--font); padding: 0;
+}
+.overlay .woven .close:hover { background: rgba(255,255,255,.22); }
+
+/* 大卡内：子料构成 */
+.subs-block { padding: 0 20px 18px; }
+.subs-block .subs-title-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;
+}
+.subs-block h4 { margin: 0; font-size: 13px; color: var(--text-secondary); }
+.sum-chips { display: flex; gap: 7px; flex-wrap: wrap; }
+.sum-chip {
+  font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 5px;
+  background: var(--sage-050); color: var(--sage-900); border: 1px solid #d8e7dd; font-family: var(--mono);
+}
+.subs-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.subs-table th {
+  background: var(--bg-subtle); font-size: 10px; letter-spacing: .04em; color: var(--text-muted);
+  font-weight: 700; text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e9ef;
+}
+.subs-table td { padding: 8px 10px; border-bottom: 1px solid #f1f5f8; color: var(--text-secondary); vertical-align: middle; }
+.subs-table tr:last-child td { border-bottom: none; }
+.subs-table .center { text-align: center; }
+.subs-table .mono { font-family: var(--mono); font-size: 11.5px; }
+.subs-table .qty { font-family: var(--mono); font-weight: 700; color: var(--text-primary); text-align: right; white-space: nowrap; }
+.subs-table .bar-cell { width: 96px; }
+.subs-table .b { height: 4px; border-radius: 3px; background: #edf1f4; overflow: hidden; }
+.subs-table .b i { display: block; height: 100%; background: var(--sage-500); border-radius: 3px; }
+.mini-swatch {
+  display: inline-block; width: 9px; height: 9px; border-radius: 2px;
+  margin-right: 5px; vertical-align: 0; border: 1px solid rgba(0,0,0,.12);
+}
+
+/* 说明表 */
+.spec { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+.spec table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.spec th, .spec td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #eef2f6; vertical-align: top; }
+.spec th { background: var(--bg-subtle); color: var(--text-secondary); font-weight: 700; font-size: 11px; letter-spacing: .03em; }
+.spec tr:last-child td { border-bottom: none; }
+.spec td code { font-family: var(--mono); font-size: 11px; color: var(--sage-700); background: var(--sage-050); padding: 1px 5px; border-radius: 4px; }
+.spec .yes { color: var(--sage-700); font-weight: 700; }
+.spec .no { color: var(--text-muted); }
+
+.decisions { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.decision { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 13px 15px; }
+.decision h5 { margin: 0 0 6px; font-size: 12px; color: var(--text-secondary); }
+.decision p { margin: 0; font-size: 11.5px; color: var(--text-muted); line-height: 1.75; }
+
+@media (max-width: 860px) {
+  .trio { grid-template-columns: 1fr; }
+  .card-grid { grid-template-columns: 1fr; }
+  .metrics { grid-template-columns: repeat(3, 1fr); row-gap: 14px; }
+  .metric:nth-child(3) { border-right: none; }
+  .decisions { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-head">
+    <div class="eyebrow">BOM Identity Card / Design Spec</div>
+    <h1>BOM 专属展示卡片 · 设计稿 v1</h1>
+    <p>把详情弹窗里那张平铺的 <code>a-descriptions</code> 换成一张制衣行业能认出来的「成衣吊牌 / 织唛」身份卡。信息更聚焦，视觉有辨识度，且全部使用现有字段。</p>
+    <div class="meta">落位建议：<code>BomManageView.vue</code> L320-350（BOM 主单信息区块） · 基线提交 <code>2164e91</code> · 本文件仅为设计预览，未改任何产品代码</div>
+  </header>
+
+  <!-- 01 主推完整卡 -->
+  <section class="stage">
+    <div class="stage-label"><span class="num">01</span> 主推：完整卡 <span class="hint">/ 用于「本地 MES BOM 详情」弹窗顶部</span></div>
+
+    <article class="bom-card">
+      <div class="woven">
+        <div class="brand"><span class="mark"></span> YBB · MES &nbsp;/&nbsp; BOM CARD</div>
+        <div class="label-type"><i></i> 织造档案 · 成衣主档</div>
+      </div>
+
+      <div class="card-head">
+        <div class="garment-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M18 8 L14 10 L7 15 L11 22 L15 20 L15 40 L33 40 L33 20 L37 22 L41 15 L34 10 L30 8 C29 11 26 12.6 24 12.6 C22 12.6 19 11 18 8 Z"
+                  stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"
+                  fill="currentColor" fill-opacity="0.09"/>
+            <path d="M19.5 9.5 C20.5 12 22 13.4 24 13.4 C26 13.4 27.5 12 28.5 9.5"
+                  stroke="currentColor" stroke-width="1.2" opacity="0.55"/>
+          </svg>
+        </div>
+        <div class="head-main">
+          <div class="head-row1">
+            <span class="bom-no">BOM00006</span>
+            <span class="ver-tag">v1.0-XL</span>
+            <span class="status-tag bound"><span class="dot"></span>已绑定 · 8 道工序</span>
+          </div>
+          <div class="product-name">重磅260g纯棉圆领短袖T恤</div>
+          <div class="sub-line">
+            <span>款号 <span class="mono">MES_NZ_TX_001</span></span>
+            <span class="sep">|</span>
+            <span>计量单位 <b>件</b></span>
+            <span class="sep">|</span>
+            <span>来源 金蝶云 · 已同步</span>
+          </div>
+        </div>
+        <div class="head-side">
+          <div class="hs-label">工艺路线 · 标准缝制流水</div>
+          <div class="hs-bar">
+            <i class="cut" style="flex:1"></i>
+            <i class="sew" style="flex:5"></i>
+            <i class="pack" style="flex:2"></i>
+          </div>
+          <div class="hs-legend"><span>裁剪 1 · 缝制 5 · 包装 2</span><b>共 8 道</b></div>
+        </div>
+      </div>
+
+      <div class="stitch-divider"></div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">成衣颜色</div>
+          <div class="v small"><span class="swatch"></span>红色</div>
+        </div>
+        <div class="metric">
+          <div class="k">成衣尺码</div>
+          <div class="v"><span class="size-chip">XL</span></div>
+        </div>
+        <div class="metric">
+          <div class="k">成品率</div>
+          <div class="v mono">100<span class="unit">%</span></div>
+        </div>
+        <div class="metric">
+          <div class="k">用料子件</div>
+          <div class="v mono">4<span class="unit">项</span></div>
+        </div>
+        <div class="metric">
+          <div class="k">主料用量 / 100</div>
+          <div class="v mono">48<span class="unit">kg</span></div>
+          <div class="ratio-bar"><i></i></div>
+        </div>
+      </div>
+
+      <div class="card-foot">
+        <div class="sync"><i></i> 金蝶同步 2026-11-13 09:24 · 版本变更将提示工艺路线复核</div>
+        <div class="formula">配方构成 <span class="arrow">&rarr;</span> 用料清单明细 (4 项子件)</div>
+      </div>
+    </article>
+
+    <div class="annot">
+      <b>结构</b>：织唛条（唯一带织物纹理的区域） → 成衣身份区（T恤剪影 + 单号 / 版本 / 工艺状态） → 右侧工艺大类分布（裁剪 1 / 缝制 5 / 包装 2，共 8 道） → 贡针虚线分隔 → 5 项决策指标 → 页脚（同步时间 + 下钻入口）。<br>
+      <b>克制点</b>：正文区纯白实底，纹理只留在 34px 织唛条，不盖住任何文字、输入框或表头；指标区不做「统计条」，5 项都是能直接支撑判断的字段；右侧分布块用来吃掉原本的留白，同时把工艺结构可视化，不是装饰。
+    </div>
+  </section>
+
+  <!-- 02 三种状态 -->
+  <section class="stage">
+    <div class="stage-label"><span class="num">02</span> 同一张卡的三种状态 <span class="hint">/ 对应 md_bom.routing_status</span></div>
+
+    <div class="trio">
+      <div>
+        <article class="bom-card bom-card--slim">
+          <div class="woven"><div class="brand"><span class="mark"></span> YBB · MES / BOM CARD</div></div>
+          <div class="card-head">
+            <div class="garment-mark" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><path d="M18 8 L14 10 L7 15 L11 22 L15 20 L15 40 L33 40 L33 20 L37 22 L41 15 L34 10 L30 8 C29 11 26 12.6 24 12.6 C22 12.6 19 11 18 8 Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="currentColor" fill-opacity="0.09"/></svg>
+            </div>
+            <div class="head-main">
+              <div class="head-row1">
+                <span class="bom-no">BOM00006</span>
+                <span class="status-tag bound"><span class="dot"></span>已绑定</span>
+              </div>
+              <div class="product-name">重磅260g纯棉圆领短袖T恤</div>
+              <div class="sub-line"><span class="mono">MES_NZ_TX_001</span><span class="sep">|</span><span>v1.0-XL</span></div>
+            </div>
+          </div>
+          <div class="stitch-divider"></div>
+          <div class="metrics">
+            <div class="metric"><div class="k">颜色 / 尺码</div><div class="v small"><span class="swatch" style="background:#c0392b"></span>红色 XL</div></div>
+            <div class="metric"><div class="k">成品率</div><div class="v mono">100%</div></div>
+            <div class="metric"><div class="k">用料</div><div class="v mono">4 项</div></div>
+          </div>
+          <div class="card-foot"><div class="sync"><i></i> 已同步 · 路线生效</div><div class="formula">8 道工序</div></div>
+        </article>
+        <div class="cap">BOUND · 路线生效</div>
+      </div>
+
+      <div>
+        <article class="bom-card bom-card--slim is-review">
+          <div class="woven"><div class="brand"><span class="mark"></span> YBB · MES / BOM CARD</div></div>
+          <div class="card-head">
+            <div class="garment-mark" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><path d="M18 8 L14 10 L7 15 L11 22 L15 20 L15 40 L33 40 L33 20 L37 22 L41 15 L34 10 L30 8 C29 11 26 12.6 24 12.6 C22 12.6 19 11 18 8 Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="currentColor" fill-opacity="0.09"/></svg>
+            </div>
+            <div class="head-main">
+              <div class="head-row1">
+                <span class="bom-no">BOM00006</span>
+                <span class="status-tag review"><span class="dot"></span>待核验</span>
+              </div>
+              <div class="product-name">重磅260g纯棉圆领短袖T恤</div>
+              <div class="sub-line"><span class="mono">MES_NZ_TX_001</span><span class="sep">|</span><span>v1.1-XL</span></div>
+            </div>
+          </div>
+          <div class="stitch-divider"></div>
+          <div class="metrics">
+            <div class="metric"><div class="k">颜色 / 尺码</div><div class="v small"><span class="swatch" style="background:#c0392b"></span>红色 XL</div></div>
+            <div class="metric"><div class="k">成品率</div><div class="v mono">100%</div></div>
+            <div class="metric"><div class="k">用料</div><div class="v mono">4 项</div></div>
+          </div>
+          <div class="card-foot"><div class="sync"><i></i> 版本或用料变更</div><div class="formula">需核验工序工价</div></div>
+        </article>
+        <div class="cap">NEED_REVIEW · 只提示，不解绑</div>
+      </div>
+
+      <div>
+        <article class="bom-card bom-card--slim is-unbound">
+          <div class="woven"><div class="brand"><span class="mark"></span> YBB · MES / BOM CARD</div></div>
+          <div class="card-head">
+            <div class="garment-mark" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><path d="M18 8 L14 10 L7 15 L11 22 L15 20 L15 40 L33 40 L33 20 L37 22 L41 15 L34 10 L30 8 C29 11 26 12.6 24 12.6 C22 12.6 19 11 18 8 Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="currentColor" fill-opacity="0.09"/></svg>
+            </div>
+            <div class="head-main">
+              <div class="head-row1">
+                <span class="bom-no">BOM00006</span>
+                <span class="status-tag unbound"><span class="dot"></span>未绑定工艺</span>
+              </div>
+              <div class="product-name">重磅260g纯棉圆领短袖T恤</div>
+              <div class="sub-line"><span class="mono">MES_NZ_TX_001</span><span class="sep">|</span><span>v1.0-XL</span></div>
+            </div>
+          </div>
+          <div class="stitch-divider"></div>
+          <div class="metrics">
+            <div class="metric"><div class="k">颜色 / 尺码</div><div class="v small"><span class="swatch" style="background:#c0392b"></span>红色 XL</div></div>
+            <div class="metric"><div class="k">成品率</div><div class="v mono">100%</div></div>
+            <div class="metric"><div class="k">用料</div><div class="v mono">4 项</div></div>
+          </div>
+          <div class="card-foot"><div class="sync"><i></i> 待配置工艺路线</div><div class="formula">一键初始化</div></div>
+        </article>
+        <div class="cap">UNBOUND · 待配置路线</div>
+      </div>
+    </div>
+
+    <div class="annot">
+      状态只换 <b>顶部 2px accent 线 + 状态徽章 + 页脚文案</b>，卡片骨架与字段位置完全不动，避免状态切换时页面跳动。
+    </div>
+  </section>
+
+  <!-- 03 紧凑态 -->
+  <section class="stage">
+    <div class="stage-label"><span class="num">03</span> 紧凑态 <span class="hint">/ 列表行 hover 快速预览、或侧边概览</span></div>
+
+    <div class="compact-row">
+      <article class="bom-card bom-card--compact">
+        <div class="card-head">
+          <div class="garment-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none"><path d="M18 8 L14 10 L7 15 L11 22 L15 20 L15 40 L33 40 L33 20 L37 22 L41 15 L34 10 L30 8 C29 11 26 12.6 24 12.6 C22 12.6 19 11 18 8 Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="currentColor" fill-opacity="0.09"/></svg>
+          </div>
+          <div class="head-main">
+            <div class="head-row1">
+              <span class="bom-no">BOM00006</span>
+              <span class="ver-tag">v1.0-XL</span>
+              <span class="status-tag bound"><span class="dot"></span>已绑定</span>
+            </div>
+            <div class="product-name">重磅260g纯棉圆领短袖T恤</div>
+            <div class="sub-line"><span class="mono">MES_NZ_TX_001</span><span class="sep">|</span><span>红色 / XL</span></div>
+          </div>
+        </div>
+        <div class="mini-metrics">
+          <span><b>100%</b>成品率</span>
+          <span><b>4 项</b>用料子件</span>
+          <span><b>48 kg</b>主料 / 100</span>
+        </div>
+      </article>
+
+      <div class="usage-note">
+        <h4>为什么还要一个紧凑态</h4>
+        <ul>
+          <li>列表页不点开弹窗，就能判断这张 BOM 的版本、工艺状态和用料规模。</li>
+          <li>与详情弹窗共用同一套字段与配色，只做「减法」：去掉织唛条、缝线、页脚。</li>
+          <li>宽度 320px 可直接放进 hover 浮层；不影响现有表格行高与固定操作列。</li>
+          <li>不新增接口：所需字段在 <code>local/page</code> 行 VO 里已有大部分，缺的由详情接口补。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 小卡 → 弹出大卡 -->
+  <section class="stage">
+    <div class="stage-label"><span class="num">04</span> 小卡直接露子料 <span class="hint">/ 点击任意一张，浮出总体详细信息大卡</span></div>
+
+    <div class="card-grid" id="cardGrid"></div>
+
+    <div class="annot">
+      <b>小卡</b>：单号 / 版本 / 工艺状态 + 前 3 条子料（名称 · 用量/基数）+「还有 N 项」，不点开就能判断配方规模与主料。<br>
+      <b>大卡</b>：点击后缩放浮出，展示全部子料、按单位分组汇总（kg 54 · 个 11）、每项用量占比条，以及完整主档与工艺分布。<br>
+      <b>数据</b>：本页为设计示意数据，字段口径与「05 字段来源」一致，不含新增后端字段。
+    </div>
+  </section>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <article class="bom-card" id="detailCard"></article>
+  </div>
+
+  <!-- 05 字段来源 -->
+  <section class="stage">
+    <div class="stage-label"><span class="num">05</span> 字段来源与设计说明 <span class="hint">/ 全部为现有字段，不改后端</span></div>
+
+    <div class="spec">
+      <table>
+        <thead>
+          <tr><th style="width:19%">卡片展示</th><th style="width:27%">字段来源</th><th style="width:11%">是否新增</th><th>为什么放这儿</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>BOM 单号</td><td><code>md_bom.number</code></td><td class="no">否</td><td>唯一标识，用等宽字体做视觉锚点</td></tr>
+          <tr><td>版本号</td><td><code>md_bom.version</code></td><td class="no">否</td><td>版本变更触发工艺路线复核，紧跟单号</td></tr>
+          <tr><td>成衣名称 / 款号</td><td><code>product_name</code> / <code>product_number</code></td><td class="no">否</td><td>判断「这张 BOM 是哪个款」的第一信息</td></tr>
+          <tr><td>颜色 / 尺码</td><td><code>color_name</code> / <code>size_name</code></td><td class="no">否</td><td>色卡 + 尺码块，比纯文字 tag 更易扫读</td></tr>
+          <tr><td>工艺路线状态</td><td><code>routing_status</code> + <code>stepCount</code></td><td class="no">否</td><td>唯一需要用户动作的字段，放在头部最显眼处</td></tr>
+          <tr><td>工艺大类分布</td><td><code>md_routing_step</code> 按大类聚合</td><td class="no">否</td><td>「共 8 道」直接取 <code>stepCount</code> 现成字段；1 / 5 / 2 的拆分依赖工序字典的 <code>category_id</code>（见设计文档 P0），字典未落地前可按工序名称归类展示，不阻塞卡片上线</td></tr>
+          <tr><td>成品率 / 计量单位</td><td><code>yield</code> / <code>product_unit_name</code></td><td class="no">否</td><td>核算基数，属主档口径</td></tr>
+          <tr><td>用料子件数</td><td><code>md_bom_item</code> 行数</td><td class="no">否</td><td>截图里「4 项子件」已有，只是被埋在表格标题里</td></tr>
+          <tr><td>主料用量</td><td>首行 <code>md_bom_item.qty</code> + 单位</td><td class="no">否</td><td>48 / 100 是最能代表这张配方的一条数据</td></tr>
+          <tr><td>金蝶同步时间</td><td><code>md_bom.sync_time</code></td><td class="no">否</td><td>说明数据新鲜度，页脚弱化处理</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="decisions">
+      <div class="decision">
+        <h5>为什么用「织唛 / 吊牌」而不是通用统计卡</h5>
+        <p>BOM 在制衣厂里对应的是一件成衣的配方档案。织唛条、赤耳织边、贡针虚线、T恤剪影让卡片一眼属于服装 MES，同时沿用现有 botanical 主题的鼠尾草绿与 <code>--stitch-color</code>。</p>
+      </div>
+      <div class="decision">
+        <h5>为什么纹理只放在 34px 织唛条</h5>
+        <p>之前几轮反复修过纹理盖到输入框、表头和卡片正文的问题。这里正文全部纯白实底、无透明度，纹理绝不越出织唛条，卡片可以直接放进弹窗而不影响下方表格。</p>
+      </div>
+      <div class="decision">
+        <h5>为什么不叫「统计条」</h5>
+        <p>顶部统计条此前因无信息价值被删掉。这里每一项都能支撑动作：颜色尺码用于确认款式、工艺状态决定是否要复核、成品率与用量用于核算，没有装饰性数字。</p>
+      </div>
+      <div class="decision">
+        <h5>与「待核验」链路的关系</h5>
+        <p>卡片只做展示与状态表达，不改变状态机：不自动解绑、不自动改路线。「确认工序无误」「更换路线」仍走现有 Drawer 按钮，卡片状态随之刷新。</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  var TEE = '<svg viewBox="0 0 48 48" fill="none">'
+    + '<path d="M18 8 L14 10 L7 15 L11 22 L15 20 L15 40 L33 40 L33 20 L37 22 L41 15 L34 10 L30 8 '
+    + 'C29 11 26 12.6 24 12.6 C22 12.6 19 11 18 8 Z" stroke="currentColor" stroke-width="1.7" '
+    + 'stroke-linejoin="round" fill="currentColor" fill-opacity="0.09"/>'
+    + '<path d="M19.5 9.5 C20.5 12 22 13.4 24 13.4 C26 13.4 27.5 12 28.5 9.5" '
+    + 'stroke="currentColor" stroke-width="1.2" opacity="0.55"/></svg>';
+
+  var BOMS = [
+    {
+      no: 'BOM00006', ver: 'v1.0-XL', status: 'bound',
+      name: '重磅260g纯棉圆领短袖T恤', code: 'MES_NZ_TX_001',
+      color: '红色', colorHex: '#c0392b', size: 'XL', unit: '件', yield: 100,
+      routing: [1, 5, 2], sync: '2026-11-13 09:24',
+      subs: [
+        { seq: 1, code: 'ML00001', name: '高支纯棉针织面料', color: '红色', colorHex: '#c0392b', size: '-', unit: 'kg', qty: 48, base: 100 },
+        { seq: 2, code: 'FL00002', name: '1x1纯棉罗纹领边', color: '红色', colorHex: '#c0392b', size: '-', unit: 'kg', qty: 6, base: 100 },
+        { seq: 3, code: 'FL00003', name: '402高强纯涤缝纫线', color: '-', colorHex: '', size: '-', unit: '个', qty: 10, base: 100 },
+        { seq: 4, code: 'FL00004', name: '叙白品牌织唛主标', color: '-', colorHex: '', size: '-', unit: '个', qty: 1, base: 100 }
+      ]
+    },
+    {
+      no: 'BOM00005', ver: 'v1.1-L', status: 'review',
+      name: '320g抓绒连帽卫衣', code: 'MES_NZ_WY_002',
+      color: '藏青', colorHex: '#1e3a5f', size: 'L', unit: '件', yield: 98,
+      routing: [1, 6, 2], sync: '2026-11-13 09:24',
+      subs: [
+        { seq: 1, code: 'ML00007', name: '320g抓绒卫衣布', color: '藏青', colorHex: '#1e3a5f', size: '-', unit: 'kg', qty: 62, base: 100 },
+        { seq: 2, code: 'FL00011', name: '2x2棉涤罗纹袖口', color: '藏青', colorHex: '#1e3a5f', size: '-', unit: 'kg', qty: 9.5, base: 100 },
+        { seq: 3, code: 'FL00012', name: '同色扁平帽绳', color: '藏青', colorHex: '#1e3a5f', size: '-', unit: '个', qty: 200, base: 100 },
+        { seq: 4, code: 'FL00013', name: '金属气眼 + 绳扣', color: '-', colorHex: '', size: '-', unit: '套', qty: 200, base: 100 },
+        { seq: 5, code: 'FL00005', name: '水洗标 + 尺码标', color: '-', colorHex: '', size: 'L', unit: '套', qty: 100, base: 100 }
+      ]
+    },
+    {
+      no: 'BOM00007', ver: 'v1.0-M', status: 'unbound',
+      name: '雪纺长袖翻领衬衫', code: 'MES_NZ_CS_003',
+      color: '米白', colorHex: '#e8e2d4', size: 'M', unit: '件', yield: 97,
+      routing: [0, 0, 0], sync: '2026-11-13 09:24',
+      subs: [
+        { seq: 1, code: 'ML00012', name: '75D雪纺印花布', color: '米白', colorHex: '#e8e2d4', size: '-', unit: 'm', qty: 145, base: 100 },
+        { seq: 2, code: 'FL00021', name: '30D有纺粘合衬', color: '米白', colorHex: '#e8e2d4', size: '-', unit: 'm', qty: 38, base: 100 },
+        { seq: 3, code: 'FL00022', name: '11mm树脂纽扣', color: '米白', colorHex: '#e8e2d4', size: '-', unit: '个', qty: 900, base: 100 }
+      ]
+    }
+  ];
+
+  function fmt(n) { return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(1))); }
+
+  function sumByUnit(subs) {
+    var m = {};
+    subs.forEach(function (s) { m[s.unit] = (m[s.unit] || 0) + s.qty; });
+    return Object.keys(m).map(function (u) { return fmt(m[u]) + ' ' + u; });
+  }
+
+  function statusMeta(st) {
+    if (st === 'review') return { cls: 'review', text: '待核验', bar: true };
+    if (st === 'unbound') return { cls: 'unbound', text: '未绑定工艺', bar: true };
+    return { cls: 'bound', text: '已绑定', bar: false };
+  }
+
+  function miniCard(b, i) {
+    var st = statusMeta(b.status);
+    var visible = b.subs.slice(0, 3);
+    var rest = b.subs.length - visible.length;
+    var rows = visible.map(function (s) {
+      return '<div class="sub-row"><span class="nm">' + s.name + '</span><span class="dots"></span>'
+        + '<span class="qt">' + fmt(s.qty) + '<em>' + s.unit + '/' + s.base + '</em></span></div>';
+    }).join('');
+    var more = rest > 0 ? '<div class="sub-more">还有 ' + rest + ' 项 · ' + b.subs[3].name + '</div>' : '';
+
+    return '<article class="bom-mini' + (st.bar ? ' is-' + st.cls : '') + '" data-i="' + i + '">'
+      + '<div class="mini-bar"></div>'
+      + '<div class="mini-head">'
+      +   '<div class="garment-mark">' + TEE + '</div>'
+      +   '<div class="head-main">'
+      +     '<div class="head-row1"><span class="bom-no">' + b.no + '</span><span class="ver-tag">' + b.ver + '</span></div>'
+      +     '<div class="product-name">' + b.name + '</div>'
+      +     '<div class="sub-line"><span class="mono">' + b.code + '</span><span class="sep">|</span>'
+      +       '<span class="status-tag ' + st.cls + '"><span class="dot"></span>' + st.text + '</span></div>'
+      +   '</div>'
+      + '</div>'
+      + '<div class="subs-mini">'
+      +   '<div class="cap-row"><span class="cap">子料构成</span><span class="cnt">' + b.subs.length + ' 项</span></div>'
+      +   rows + more
+      + '</div>'
+      + '<div class="mini-foot"><span>成品率 ' + b.yield + '% · ' + b.color + ' / ' + b.size + '</span>'
+      + '<span class="go">查看完整配方 &rarr;</span></div>'
+      + '</article>';
+  }
+
+  function detailHtml(b) {
+    var st = statusMeta(b.status);
+    var maxQty = Math.max.apply(null, b.subs.map(function (s) { return s.qty; }));
+
+    var rows = b.subs.map(function (s, idx) {
+      var colorCell = s.color !== '-'
+        ? '<span class="mini-swatch" style="background:' + (s.colorHex || '#c0392b') + '"></span>' + s.color
+        : '<span style="color:#94a3b8">-</span>';
+      var sizeCell = s.size !== '-' ? s.size : '<span style="color:#94a3b8">-</span>';
+      return '<tr>'
+        + '<td class="center">' + (s.seq || idx + 1) + '</td>'
+        + '<td class="mono">' + s.code + '</td>'
+        + '<td>' + s.name + '</td>'
+        + '<td class="center">' + colorCell + '</td>'
+        + '<td class="center">' + sizeCell + '</td>'
+        + '<td class="center">' + s.unit + '</td>'
+        + '<td class="qty">' + fmt(s.qty) + ' / ' + s.base + '</td>'
+        + '<td class="bar-cell"><div class="b"><i style="width:' + Math.round(s.qty / maxQty * 100) + '%"></i></div></td>'
+        + '</tr>';
+    }).join('');
+
+    var chips = sumByUnit(b.subs).map(function (t) { return '<span class="sum-chip">' + t + '</span>'; }).join('');
+
+    var routingBlock = b.status === 'unbound'
+      ? '<div class="hs-label">尚未绑定工艺路线</div>'
+        + '<div class="hs-legend"><span>可一键初始化标准工序</span><b>0 道</b></div>'
+      : '<div class="hs-label">工艺路线 · 标准缝制流水</div>'
+        + '<div class="hs-bar">'
+        +   '<i class="cut" style="flex:' + Math.max(b.routing[0], 0.2) + '"></i>'
+        +   '<i class="sew" style="flex:' + Math.max(b.routing[1], 0.2) + '"></i>'
+        +   '<i class="pack" style="flex:' + Math.max(b.routing[2], 0.2) + '"></i>'
+        + '</div>'
+        + '<div class="hs-legend"><span>裁剪 ' + b.routing[0] + ' · 缝制 ' + b.routing[1] + ' · 包装 ' + b.routing[2] + '</span>'
+        + '<b>共 ' + (b.routing[0] + b.routing[1] + b.routing[2]) + ' 道</b></div>';
+
+    return '<div class="woven">'
+        + '<div class="brand"><span class="mark"></span> YBB · MES &nbsp;/&nbsp; BOM DETAIL</div>'
+        + '<div class="right"><span class="label-type"><i></i> 总体详细信息</span>'
+        + '<button class="close" type="button" aria-label="关闭">&times;</button></div>'
+      + '</div>'
+      + '<div class="card-head">'
+      +   '<div class="garment-mark">' + TEE + '</div>'
+      +   '<div class="head-main">'
+      +     '<div class="head-row1">'
+      +       '<span class="bom-no">' + b.no + '</span>'
+      +       '<span class="ver-tag">' + b.ver + '</span>'
+      +       '<span class="status-tag ' + st.cls + '"><span class="dot"></span>' + st.text + '</span>'
+      +     '</div>'
+      +     '<div class="product-name">' + b.name + '</div>'
+      +     '<div class="sub-line"><span>款号 <span class="mono">' + b.code + '</span></span>'
+      +       '<span class="sep">|</span><span>计量单位 <b>' + b.unit + '</b></span>'
+      +       '<span class="sep">|</span><span>来源 金蝶云 · 已同步</span></div>'
+      +   '</div>'
+      +   '<div class="head-side">' + routingBlock + '</div>'
+      + '</div>'
+      + '<div class="stitch-divider"></div>'
+      + '<div class="metrics">'
+      +   '<div class="metric"><div class="k">成衣颜色</div><div class="v small"><span class="swatch" style="background:' + (b.colorHex || '#c0392b') + '"></span>' + b.color + '</div></div>'
+      +   '<div class="metric"><div class="k">成衣尺码</div><div class="v"><span class="size-chip">' + b.size + '</span></div></div>'
+      +   '<div class="metric"><div class="k">成品率</div><div class="v mono">' + b.yield + '<span class="unit">%</span></div></div>'
+      +   '<div class="metric"><div class="k">子料项数</div><div class="v mono">' + b.subs.length + '<span class="unit">项</span></div></div>'
+      +   '<div class="metric"><div class="k">主料用量 / 基数</div><div class="v mono">' + fmt(b.subs[0].qty)
+      +     '<span class="unit">' + b.subs[0].unit + '</span></div><div class="ratio-bar"><i style="width:100%"></i></div></div>'
+      + '</div>'
+      + '<div class="subs-block">'
+      +   '<div class="subs-title-row"><h4>子料构成 · 全部 ' + b.subs.length + ' 项</h4>'
+      +   '<div class="sum-chips">' + chips + '</div></div>'
+      +   '<table class="subs-table"><thead><tr>'
+      +     '<th style="width:44px">项次</th><th style="width:88px">物料编码</th><th>子料名称</th>'
+      +     '<th style="width:74px" class="center">颜色</th><th style="width:56px" class="center">尺码</th>'
+      +     '<th style="width:48px" class="center">单位</th><th style="width:96px;text-align:right">用量 / 基数</th>'
+      +     '<th class="bar-cell">占比</th>'
+      +   '</tr></thead><tbody>' + rows + '</tbody></table>'
+      + '</div>'
+      + '<div class="card-foot">'
+      +   '<div class="sync"><i></i> 金蝶同步 ' + b.sync + ' · 版本变更将提示工艺路线复核</div>'
+      +   '<div class="formula">在 BOM 管理中打开 <span class="arrow">&rarr;</span></div>'
+      + '</div>';
+  }
+
+  var grid = document.getElementById('cardGrid');
+  var overlay = document.getElementById('overlay');
+  var detailCard = document.getElementById('detailCard');
+
+  grid.innerHTML = BOMS.map(miniCard).join('');
+
+  function openDetail(i) {
+    detailCard.innerHTML = detailHtml(BOMS[i]);
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    detailCard.scrollTop = 0;
+  }
+  function closeDetail() {
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  grid.addEventListener('click', function (e) {
+    var card = e.target.closest ? e.target.closest('.bom-mini') : null;
+    if (card) openDetail(Number(card.dataset.i));
+  });
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay || (e.target.closest && e.target.closest('.close'))) closeDetail();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDetail();
+  });
+})();
+</script>
+</body>
+</html>

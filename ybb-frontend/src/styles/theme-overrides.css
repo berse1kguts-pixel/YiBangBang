@@ -1,0 +1,35 @@
+
+/* --------------------------------------------------------------------------
+ * 五、页面内零散 Arco 局部变量归一
+ * 部分页面仍用 Arco 的 --color-bg-2 / --color-border-2，统一到语义变量
+ * ------------------------------------------------------------------------ */
+.bom-container {
+  color: var(--text-primary);
+}
+
+.tab-content {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-subtle) !important;
+  border-radius: var(--radius-card) !important;
+}
+
+.data-table {
+  border-radius: var(--radius-control) !important;
+}
+
+/* 全局统一按钮圆角为 8px，告别 Arco 默认的生硬直角 */
+.arco-btn {
+  border-radius: 8px !important;
+}
+
+.arco-btn-size-mini {
+  border-radius: 6px !important;
+}
+
+.arco-btn-shape-circle {
+  border-radius: 50% !important;
+}
+
+.arco-btn-shape-round {
+  border-radius: 99px !important;
+}

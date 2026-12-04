@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ybb.mes.common.product.mapper.MdProductMapper">
+
+    <!-- 批量幂等写入：唯一键 tenant_id + kd_id，已存在则覆盖金蝶字段，保留 MES 自有字段 -->
+    <insert id="batchUpsert">
+        INSERT INTO md_product (
+            tenant_id, kd_id, number, name, short_name, model, barcode, check_type,
+            base_unit_id, base_unit_name, brand_name, stock_id, stock_name,
+            parent_id, parent_name, parent_number,
+            is_batch, is_asst_attr, is_pur_inspect, is_subm_inspect, is_mo_inspect,
+            is_self_restraint, is_show_aux_barcode, enable, kd_deleted,
+            kd_modify_time, sync_time, image_url
+        ) VALUES
+        <foreach collection="list" item="p" separator=",">
+            (
+                #{p.tenantId}, #{p.kdId}, #{p.number}, #{p.name}, #{p.shortName}, #{p.model},
+                #{p.barcode}, #{p.checkType},
+                #{p.baseUnitId}, #{p.baseUnitName}, #{p.brandName}, #{p.stockId}, #{p.stockName},
+                #{p.parentId}, #{p.parentName}, #{p.parentNumber},
+                #{p.isBatch}, #{p.isAsstAttr}, #{p.isPurInspect}, #{p.isSubmInspect}, #{p.isMoInspect},
+                #{p.isSelfRestraint}, #{p.isShowAuxBarcode}, #{p.enable}, 0,
+                #{p.kdModifyTime}, #{p.syncTime}, #{p.imageUrl}
+            )
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            number = VALUES(number),
+            name = VALUES(name),
+            short_name = VALUES(short_name),
+            model = VALUES(model),
+            barcode = VALUES(barcode),
+            check_type = VALUES(check_type),
+            base_unit_id = VALUES(base_unit_id),
+            base_unit_name = VALUES(base_unit_name),
+            brand_name = VALUES(brand_name),
+            stock_id = VALUES(stock_id),
+            stock_name = VALUES(stock_name),
+            parent_id = VALUES(parent_id),
+            parent_name = VALUES(parent_name),
+            parent_number = VALUES(parent_number),
+            is_batch = VALUES(is_batch),
+            is_asst_attr = VALUES(is_asst_attr),
+            is_pur_inspect = VALUES(is_pur_inspect),
+            is_subm_inspect = VALUES(is_subm_inspect),
+            is_mo_inspect = VALUES(is_mo_inspect),
+            is_self_restraint = VALUES(is_self_restraint),
+            is_show_aux_barcode = VALUES(is_show_aux_barcode),
+            enable = VALUES(enable),
+            kd_deleted = 0,
+            kd_modify_time = VALUES(kd_modify_time),
+            sync_time = VALUES(sync_time),
+            image_url = IFNULL(VALUES(image_url), image_url),
+            updated_time = CURRENT_TIMESTAMP
+    </insert>
+
+</mapper>

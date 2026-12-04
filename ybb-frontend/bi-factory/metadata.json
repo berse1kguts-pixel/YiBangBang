@@ -1,0 +1,6 @@
+{
+  "name": "织造工场 · 智能生产 BI 与报表平台",
+  "description": "面向成衣制造工厂的多维经营 BI 驾驶舱、自助明细报表中心与可视化报表编排工作台。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

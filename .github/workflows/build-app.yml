@@ -1,0 +1,47 @@
+name: Build YBB App & MP
+
+on:
+  push:
+    paths:
+      - 'ybb-app/**'
+      - '.github/workflows/build-app.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: 'ybb-app/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: ybb-app
+        run: npm ci
+
+      - name: Build H5 (Mobile Web)
+        working-directory: ybb-app
+        run: npm run build:h5
+
+      - name: Build MP-Weixin (WeChat Mini Program)
+        working-directory: ybb-app
+        run: npm run build:mp-weixin
+
+      - name: Upload H5 Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ybb-app-h5-dist
+          path: ybb-app/dist/build/h5/
+
+      - name: Upload MiniProgram Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ybb-app-weixin-dist
+          path: ybb-app/dist/build/mp-weixin/

@@ -1,0 +1,25 @@
+version: '3.8'
+
+# 衣帮帮制衣 MES · 专属 SeaweedFS 对象存储服务
+# 启动命令: docker-compose -f deploy/docker-compose.seaweedfs.yml up -d
+services:
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    container_name: mes-seaweedfs
+    restart: always
+    ports:
+      - "18888:8888" # Filer HTTP REST 端口 (后端上传/下载与 Nginx 统一反代)
+      - "19333:9333" # Master 控制台端口
+      - "18080:8080" # Volume 底层数据卷存储端口
+      - "18333:8333" # S3 API 兼容端口
+    volumes:
+      - /data/ybb-mes/seaweedfs:/data
+    # filer.disableDirListing: 关闭目录列举，防止公网反代后暴露文件树（只能按完整文件名取）
+    command: "server -dir=/data -s3 -volume.port=8080 -filer.disableDirListing"
+    environment:
+      - TZ=Asia/Shanghai
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"

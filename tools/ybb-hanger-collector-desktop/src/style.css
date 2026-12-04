@@ -1,0 +1,94 @@
+@import '@arco-design/web-vue/dist/arco.css';
+
+:root {
+  --bg-app: #eceef2;
+  --bg-sidebar: #f0f1f3;
+  --bg-main: #f5f6f8;
+  --bg-card: #ffffff;
+  --border-subtle: #d4d8df;
+  --border-color: #c8cdd5;
+  --border-focus: #18181b;
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-tertiary: #4b5563;
+  --text-disabled: #9ca3af;
+  --accent-color: #18181b;
+  --success-color: #059669;
+  --warning-color: #d97706;
+  --danger-color: #dc2626;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  user-select: none;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 覆盖 Arco 默认样式，强化对比度与极简精工感 */
+.arco-btn-primary:not(.arco-btn-disabled) {
+  background-color: #0f172a !important;
+  border-color: #0f172a !important;
+  color: #ffffff !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+}
+.arco-btn-primary:not(.arco-btn-disabled):hover {
+  background-color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+.arco-btn-secondary {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #1e293b !important;
+  border-radius: 6px !important;
+  font-weight: 500 !important;
+}
+.arco-btn-secondary:hover {
+  background-color: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+}
+
+.arco-input, .arco-input-password, .arco-input-number {
+  border-radius: 6px !important;
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  transition: all 0.15s ease !important;
+}
+.arco-input:focus-within, .arco-input-number:focus-within {
+  border-color: #0f172a !important;
+  box-shadow: 0 0 0 1px #0f172a !important;
+}
+
+.arco-tag {
+  border-radius: 4px !important;
+  font-weight: 500 !important;
+}
+
+/* 优雅平滑滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

@@ -1,0 +1,1478 @@
+生产任务单列表
+更新于2026-11-27 09:44
+复制链接
+基本信息
+用途说明：生产任务单列表
+请求方式：GET
+请求地址：https://api.kingdee.com/jdy/v2/pm/mo_taskbill
+请求参数
+headers参数
+参数名称	参数示例	是否必填	参数说明
+Content-Type	application/json	true	固定传：application/json
+X-Api-ClientID	205022	true	应用id，创建指引
+X-Api-Auth-Version	2.0	true	固定传:2.0
+X-Api-TimeStamp	1655775240000	true	当前时间毫秒时间戳，有效期为5min
+X-Api-SignHeaders	X-Api-TimeStamp,X-Api-Nonce	true	固定传：X-Api-TimeStamp,X-Api-Nonce
+X-Api-Nonce	1655775240000	true	随机正整数
+X-Api-Signature	xxx	true	参考加密规则
+app-token	xxx	true	产品账套级别的token，获取指引
+X-GW-Router-Addr	https://tf.jdy.com	true	IDC域名，获取appKey返回消息体内的domain字段
+params参数
+参数名称	参数类型	是否必填	参数说明
+begin_time	string	false	修改开始时间（格式：“时间戳”，-1表示不过滤），修改开始时间
+bill_close_state	string	false	完工状态（所有：“”，C-未完工 S-已完工 H 手动完工 ）
+bill_status	string	false	单据状态（所有：“”，已审核：“C”，未审核：“Z”）
+dept_id	array	false	生产车间ID
+emp_id	array	false	计划员ID
+end_date	string	false	结束日期（格式：“yyyy-MM-dd”，为空表示不过滤），单据日期
+end_time	string	false	创建结束时间（格式：“时间戳”，-1表示不过滤），创建结束时间
+expire_time	string	false	修改结束时间（格式：“时间戳”，-1表示不过滤），修改结束时间
+full_bill	boolean	false	true:整单,false:非整单
+modify_end_time	string	false	修改时间-结束时间的时间戳(毫秒)
+modify_start_time	string	false	修改时间-开始时间的时间戳(毫秒)
+page	integer	false	当前页（默认1）
+page_size	integer	false	每页显示条数，（默认10，最大值100）
+plan_commit_date_end	string	false	计划开工日期 结束时间 (格式"yyyy-MM-dd" 例 “2024-02-03")
+plan_commit_date_start	string	false	计划开工日期 起始时间 (格式"yyyy-MM-dd" 例 “2024-02-03")
+plan_finish_date_end	string	false	计划完工日期 结束时间 (格式"yyyy-MM-dd" 例 “2024-02-03")
+plan_finish_date_start	string	false	计划完工日期 起始时间 (格式"yyyy-MM-dd" 例 “2024-02-03)
+src_bill_no	string	false	源单单据编码
+start_date	string	false	开始日期（格式：“yyyy-MM-dd”，为空表示不过滤），单据日期
+start_time	string	false	创建开始时间（格式：“时间戳”，-1表示不过滤），创建开始时间
+请求示例
+curl --location --request  get 'https://api.kingdee.com/jdy/v2/pm/mo_taskbill?begin_time=-1&bill_close_state=C&bill_status=C&dept_id=[]&emp_id=[]&end_date=2022-02-02&end_time=-1&expire_time=-1&full_bill=false&modify_end_time=1234567890123&modify_start_time=1234567890123&page=1&page_size=10&plan_commit_date_end=2022-02-02&plan_commit_date_start=2022-02-02&plan_finish_date_end=2022-02-02&plan_finish_date_start=2022-02-02&src_bill_no=001&start_date=2022-02-02&start_time=-1' \
+--header 'Content-Type: application/json' \
+--header 'X-Api-ClientID: 205022' \
+--header 'X-Api-Auth-Version: 2.0' \
+--header 'X-Api-TimeStamp: 1655775240000' \
+--header 'X-Api-Nonce: 1655775240000' \
+--header 'X-Api-SignHeaders: X-Api-TimeStamp,X-Api-Nonce' \
+--header 'X-Api-Signature: xxx' \
+--header 'app-token: xxx' \
+--header 'X-GW-Router-Addr: https://tf.jdy.com' \
+
+响应参数
+参数名称	参数类型	参数说明
+errcode	integer	返回码，成功时为0
+description	string	返回信息，成功时为success，失败时为具体信息
+data	Data	业务返回具体对象
+Data
+
+参数名称	参数类型	参数说明
+count	integer	总计条目
+cur_page_size	integer	当前页大小
+page	integer	当前页
+page_size	integer	页大小
+rows	List <Row>	返回数据列表
+total_page	integer	总页数
+Row
+
+参数名称	参数类型	参数说明
+audit_time	string	审核时间
+auditor_id	string	审核人ID
+auditor_name	string	审核人名称
+auditor_number	string	审核人编码
+bill_close_state	string	完工状态： C-未完工 S-已完工 H-手动完工
+bill_date	string	单据日期
+bill_no	string	单据编号
+bill_status	string	单据状态： A-新增 Z-未审核 C-已审核
+close_id	string	完工人ID
+close_name	string	完工人名称
+close_number	string	完工人编码
+close_time	string	完工时间
+create_time	string	制单时间
+creator_id	string	制单人ID
+creator_name	string	制单人名称
+creatorid_number	string	制单人编码
+dept_id	string	生产车间ID
+dept_name	string	生产车间名称
+dept_number	string	生产车间编码
+emp_id	string	计划员ID
+emp_name	string	计划员名称
+empid_number	string	计划员编码
+id	string	单据ID
+io_status	string	入库执行状态： A-未执行 Z-部分执行 C-完全执行
+modifier_id	string	最后修改人ID
+modifier_name	string	最后修改人名称
+modifier_number	string	最后修改人编码
+modify_time	string	最后修改日期
+pick_ex_status	string	领料执行状态： A-未执行 Z-部分执行 C-完全执行
+pick_status	string	领料状态： 1-未领料 2-部分领料 3-完全领料 4-超额领料
+realiostatus	string	入库状态： A-未入库 Z-部分入库 C-完全入库
+remark	string	单据备注
+trans_type_id	string	业务类型ID
+trans_type_name	string	业务类型名称
+trans_type_number	string	业务类型编码
+响应示例
+{
+	"data":{
+		"count":30,
+		"cur_page_size":10,
+		"page":1,
+		"page_size":10,
+		"rows":[
+			{
+				"audit_time":"2020-03-10 16:23:42",
+				"auditor_id":"3",
+				"auditor_name":"审核人A",
+				"auditor_number":"003",
+				"bill_close_state":" S ",
+				"bill_date":"2020-03-10 16:23:42",
+				"bill_no":"001",
+				"bill_status":"A",
+				"close_id":"222",
+				"close_name":"完工A",
+				"close_number":"0002",
+				"close_time":"2020-03-10 16:23:42",
+				"create_time":"2020-04-10 16:23:4",
+				"creator_id":"122",
+				"creator_name":"制单人",
+				"creatorid_number":"17",
+				"dept_id":"22",
+				"dept_name":"生产车间",
+				"dept_number":"CJ0001",
+				"emp_id":"122",
+				"emp_name":"计划员",
+				"empid_number":"JHY0001",
+				"id":"844140965240254564",
+				"io_status":"A",
+				"modifier_id":"222",
+				"modifier_name":"张三",
+				"modifier_number":"0003",
+				"modify_time":"2020-03-22 16:23:42",
+				"pick_ex_status":"A",
+				"pick_status":"1",
+				"realiostatus":"A",
+				"remark":"eeee",
+				"trans_type_id":"001001",
+				"trans_type_name":"001001",
+				"trans_type_number":"001001"
+			}
+		],
+		"total_page":3
+	},
+	"description":"success",
+	"errcode":0
+}
+
+===================================
+生产任务单详情
+更新于2026-11-06 09:04
+复制链接
+基本信息
+用途说明：生产任务单详情
+请求方式：GET
+请求地址：https://api.kingdee.com/jdy/v2/pm/mo_taskbill_detail
+请求参数
+headers参数
+参数名称	参数示例	是否必填	参数说明
+Content-Type	application/json	true	固定传：application/json
+X-Api-ClientID	205022	true	应用id，创建指引
+X-Api-Auth-Version	2.0	true	固定传:2.0
+X-Api-TimeStamp	1655775240000	true	当前时间毫秒时间戳，有效期为5min
+X-Api-SignHeaders	X-Api-TimeStamp,X-Api-Nonce	true	固定传：X-Api-TimeStamp,X-Api-Nonce
+X-Api-Nonce	1655775240000	true	随机正整数
+X-Api-Signature	xxx	true	参考加密规则
+app-token	xxx	true	产品账套级别的token，获取指引
+X-GW-Router-Addr	https://tf.jdy.com	true	IDC域名，获取appKey返回消息体内的domain字段
+params参数
+参数名称	参数类型	是否必填	参数说明
+id	string	false	（id和number二选一）
+number	string	false	编码（id与number二选一）
+请求示例
+curl --location --request  get 'https://api.kingdee.com/jdy/v2/pm/mo_taskbill_detail?id=1&number=001' \
+--header 'Content-Type: application/json' \
+--header 'X-Api-ClientID: 205022' \
+--header 'X-Api-Auth-Version: 2.0' \
+--header 'X-Api-TimeStamp: 1655775240000' \
+--header 'X-Api-Nonce: 1655775240000' \
+--header 'X-Api-SignHeaders: X-Api-TimeStamp,X-Api-Nonce' \
+--header 'X-Api-Signature: xxx' \
+--header 'app-token: xxx' \
+--header 'X-GW-Router-Addr: https://tf.jdy.com' \
+
+响应参数
+参数名称	参数类型	参数说明
+errcode	integer	返回码，成功时为0
+description	string	返回信息，成功时为success，失败时为具体信息
+data	Data	业务返回具体对象
+Data
+
+参数名称	参数类型	参数说明
+audit_time	string	审核时间
+auditor_id	string	审核人ID
+auditor_name	string	审核人名称
+auditor_number	string	审核人编码
+bill_close_state	string	完工状态： C-未完工 S-已完工 H-手动完工
+bill_date	string	单据日期
+bill_no	string	单据编号
+bill_status	string	单据状态： A-新增 Z-未审核 C-已审核
+close_id	string	完工人ID
+close_name	string	完工人名称
+close_number	string	完工人编码
+close_time	string	完工时间
+create_time	string	制单时间
+creator_id	string	制单人ID
+creator_name	string	制单人名称
+creatorid_number	string	制单人编码
+custom_field	Map <string>	自定义字段使用指南
+dept_id	string	生产车间ID
+dept_name	string	生产车间名称
+dept_number	string	生产车间编码
+emp_id	string	计划员ID
+emp_name	string	计划员名称
+empid_number	string	计划员编码
+id	string	单据ID
+io_status	string	入库执行状态： A-未执行 Z-部分执行 C-完全执行
+material_entity	List <MaterialEntity>	商品分录
+modifier_id	string	最后修改人ID
+modifier_name	string	最后修改人名称
+modifier_number	string	最后修改人编码
+modify_time	string	最后修改日期
+pick_ex_status	string	领料执行状态： A-未执行 Z-部分执行 C-完全执行
+pick_status	string	领料状态： 1-未领料 2-部分领料 3-完全领料 4-超额领料
+realiostatus	string	入库状态： A-未入库 Z-部分入库 C-完全入库
+remark	string	单据备注
+trans_type_id	string	业务类型ID
+trans_type_name	string	业务类型名称
+trans_type_number	string	业务类型编码
+MaterialEntity
+
+参数名称	参数类型	参数说明
+auto_close_time	string	行关闭时间
+aux1_id	string	辅助属性1ID
+aux1_name	string	辅助属性1名称
+aux1_number	string	辅助属性1编码
+aux2_id	string	辅助属性2ID
+aux2_name	string	辅助属性2名称
+aux2_number	string	辅助属性2编码
+aux3_id	string	辅助属性3ID
+aux3_name	string	辅助属性3名称
+aux3_number	string	辅助属性3编码
+aux4_id	string	辅助属性4ID
+aux4_name	string	辅助属性4名称
+aux4_number	string	辅助属性4编码
+aux5_id	string	辅助属性5ID
+aux5_name	string	辅助属性5名称
+aux5_number	string	辅助属性5编码
+aux_coefficient	number	辅助换算率
+aux_qty	number	辅助数量
+aux_unit_id	string	辅助单位ID
+aux_unit_number	string	辅助单位编码
+aux_unit_type	string	辅助单位类型
+auxprop_id	string	辅助属性ID
+auxprop_name	string	辅助属性名称
+auxprop_sku_export	string	SKU编码
+auxpropid_number	string	辅助属性编码
+auxunitid_name	string	辅助单位名称
+barcode	string	条形码
+base_qty	number	基本数量
+base_unit_id	string	基本单位ID
+base_unit_name	string	基本单位名称
+base_unit_number	string	基本单位编码
+batch_no	string	生产批次
+bom_id	string	bomid
+bom_number	string	BOM编码
+caculate_coefficient	number	计算的浮动换算率
+closestate	string	行完工状态： 0-已关闭 1-未关闭 2-手动关闭
+coefficient	number	换算率
+comment	string	商品行备注
+conversion_rate	string	换算公式
+custom_entity_field	Map <string>	自定义字段使用指南
+customer_id	string	客户id
+customer_name	string	客户名称
+customer_number	string	客户编码
+deffloat_qty	number	浮动基本数量
+deffloat_unit_id	string	浮动基本单位ID
+deffloat_unit_name	string	浮动基本单位名称
+deffloat_unit_number	string	浮动基本单位编码
+entry_ios_tatus	string	行执行状态： A-未执行 Z-部分执行 C-全部执行
+entry_realio_status	string	行入库状态： A-未入库 Z-部分入库 C-全部入库
+entry_status	string	行状态： Z-未关闭 C-已关闭
+exp_valid_qty	number	预计可用库存
+gross_weight	number	毛重
+hclose_qty	number	手工关闭数量
+id	string	分录ID
+in_base_qty	number	已执行基本单位入库数量
+in_base_qty2	number	已执行基本单位数量2
+in_deffloat_qty	number	已执行默认浮动单位数量
+in_deffloat_qty2	number	已执行默认浮动单位数量2
+in_qty	number	已执行入库数量
+in_qty2	number	已执行入库数量2
+input_coefficient	number	换算率
+instant_qty	number	即时库存
+inv_baseqty	number	基本库存数量
+inv_baseqty2	number	基本可用库存
+inv_qty	number	可用库存
+is_main	string	是否主商品： 1 是 0 否
+is_sub	boolean	商品是否子件
+key_base_qty	number	关键件基本单位已领套数
+key_qty	number	关键件已领套数
+kfdate	string	生产日期
+kfperiod	integer	保质期
+kftype	string	保质期单位： 1-天 2-月 3-年
+material_id	string	商品编码ID
+material_model	string	规格型号
+material_name	string	商品编码名称
+material_number	string	商品编码编码
+net_weight	number	净重
+out_stock_status	string	行领料执行状态： A-未执行 Z-部分执行 C-全部执行
+package	string	整件散包
+picked_base_qty	number	基本单位已领套数
+picked_qty	number	已领套数
+picture	string	商品图片
+plan_commit_date	string	计划开工日期
+plan_finish_date	string	计划完工日期
+pro_license	string	生产许可证
+pro_place	string	产地
+pro_reg_no	string	注册证号
+qty	number	数量
+real_in_baseqty	number	基本单位入库数量
+real_in_qty	number	已入库数量
+real_out_stock_status	string	行领料状态： A-未领料 Z-部分领料 C-全部领料
+real_unin_qty	number	已执行未入库数量
+return_base_qty	number	基本单位已退库数量
+return_baseq_qty2	number	基本单位已退库数量2
+return_deffloat_qty2	number	已退库默认浮动单位数量2
+return_qty	number	已退库数量
+return_qty2	number	已退库数量
+returndeffloatqty	number	已退库默认浮动单位数量
+sale_order_no	string	销售订单号
+seq	integer	分录行号
+sp_id	string	仓位ID
+sp_name	string	仓位名称
+sp_number	string	仓位编码
+src_bill_no	string	源单单号
+src_entry_id	string	源单分录id
+src_inter_id	string	源单id
+src_order_entry_id	string	销售订单分录内码
+src_order_entry_seq	string	销售订单行号
+src_orderinter_id	string	销售订单内码
+src_seq	integer	源单行号
+stock_id	string	仓库ID
+stock_name	string	仓库名称
+stock_number	string	仓库编码
+sub_material_entity	List <SubMaterialEntity>	材料分录
+un_io_inqty	number	未执行入库数量
+unin_qty	number	未入库数量
+unit_id	string	单位ID
+unit_name	string	单位名称
+unit_number	string	单位编码
+unit_type	string	单位类型
+valid_date	string	到期日
+volume	number	体积
+volume_unit_id	string	体积单位ID
+volume_unit_name	string	体积单位名称
+volume_unit_number	string	体积单位编码
+weight_unit_id	string	重量单位ID
+weight_unit_name	string	重量单位名称
+weight_unit_number	string	重量单位编码
+SubMaterialEntity
+
+参数名称	参数类型	参数说明
+base_qty_loss	number	基本单位损耗数量
+bom_user_define1	string	BOM行备注1
+bom_user_define2	string	BOM行备注2
+bom_user_define3	string	BOM行备注3
+deffloat_qty_loss	number	默认浮动单位损耗数量
+den_qty_scrap	number	产品产量（分母）
+fixloss	number	固定损耗
+fixloss_scrap	number	损耗率（%）
+id	string	分录ID
+is_keyitem	boolean	关键件 true/false
+issue_pattern	string	发料方式： D-直接领料 A-倒冲领料 B-不发料
+material_note	string	物料行备注
+must_qty	number	应领数量
+num_qty_scrap	number	材料用量（分子）
+qty_loss	number	损耗数量
+real_base_out_qty	number	基本单位已领料数量
+real_un_out_qty	number	未领料数量
+seq	integer	分录行号
+station	string	工位
+std_base_qty_scrap	number	基本单位标准用量
+std_qty_scrap	number	标准用量
+sub_aux1_id	string	辅助属性(M)1ID
+sub_aux1_name	string	辅助属性(M)1名称
+sub_aux1_number	string	辅助属性(M)1编码
+sub_aux2_id	string	辅助属性(M)2ID
+sub_aux2_name	string	辅助属性(M)2名称
+sub_aux2_number	string	辅助属性(M)2编码
+sub_aux3_id	string	辅助属性(M)3ID
+sub_aux3_name	string	辅助属性(M)3名称
+sub_aux3_number	string	辅助属性(M)3编码
+sub_aux4_id	string	辅助属性(M)4ID
+sub_aux4_name	string	辅助属性(M)4名称
+sub_aux4_number	string	辅助属性(M)4编码
+sub_aux5_id	string	辅助属性(M)5ID
+sub_aux5_name	string	辅助属性(M)5名称
+sub_aux5_number	string	辅助属性(M)5编码
+sub_aux_coefficient	number	辅助单位换算率(M)
+sub_aux_unit_id	string	辅助单位(M)ID
+sub_aux_unit_name	string	辅助单位(M)名称
+sub_aux_unit_number	string	辅助单位(M)编码
+sub_aux_unit_type	string	辅助单位类型(M)
+sub_auxprop_id	string	辅助属性(M)ID
+sub_auxprop_name	string	辅助属性(M)名称
+sub_auxprop_number	string	辅助属性(M)编码
+sub_auxqty	number	辅助数量(M)
+sub_barcode	string	物料条码
+sub_base_must_qty	number	基本单位应领数量
+sub_base_out_qty	number	已执行基本单位领料数量
+sub_base_out_qty2	number	已执行基本单位领料数量2
+sub_base_qty	number	基本单位计划投料数量
+sub_baseunit_id	string	基本单位(M)ID
+sub_baseunit_name	string	基本单位(M)名称
+sub_baseunit_number	string	基本单位(M)编码
+sub_batchno	string	批次(M)
+sub_caculate_coefficient	number	浮动换算率(M)
+sub_closes_tate	string	材料行关闭状态： 0-已关闭 1-未关闭 2-手动关闭
+sub_coefficient	number	主单位换算率(M)
+sub_conversion_rate	string	换算公式(M)
+sub_deffloat_out_qty	number	已执行默认浮动单位领料数量
+sub_deffloat_out_qty2	number	已执行默认浮动单位领料数量2
+sub_deffloat_qty	number	默认浮动单位计划投料数量(M)
+sub_deffloat_unit_id	number	浮动基本单位(M)ID
+sub_deffloat_unit_number	string	浮动基本单位(M)编码
+sub_deffloatunitid_name	string	浮动基本单位(M)名称
+sub_entry_status	string	材料行状态： Z-未关闭 C-已关闭
+sub_gross_weight	number	毛重(M)
+sub_input_coefficient	number	换算率(M)
+sub_inv_base_qty	number	基本可用库存(M)
+sub_inv_qty	number	可用库存(M)
+sub_kfperiod	integer	保质期(M)
+sub_material_id	string	物料编码ID
+sub_material_model	string	规格型号
+sub_material_name	string	物料编码名称
+sub_material_number	string	物料编码编码
+sub_net_weight	number	净重(M)
+sub_out_qty	number	已执行领料数量
+sub_out_qty2	number	已执行领料数量2
+sub_package	string	整件散包(M)
+sub_picture	string	物料图片
+sub_prolicense	string	生产许可证(M)
+sub_proplace	string	产地(M)
+sub_proregno	string	注册证号(M)
+sub_qty	number	计划投料数
+sub_real_base_return_qty	number	基本单位已退料数量
+sub_real_base_returnqty2	number	基本单位已退料数量2
+sub_real_out_qty	number	已领料数量
+sub_real_return_qty	number	已退料数量
+sub_real_return_qty2	number	已退料数量2
+sub_return_deffloat_qty	number	已退料默认浮动单位数量
+sub_rt_deffloatqty2	number	已退料默认浮动单位数量2
+sub_sp_id	string	仓位ID
+sub_sp_name	string	仓位名称
+sub_sp_number	string	仓位编码
+sub_stock_id	string	仓库ID
+sub_stock_name	string	仓库名称
+sub_stock_number	string	仓库编码
+sub_total_netweight	number	总净重(M)
+sub_totalgrossweight	number	总毛重(M)
+sub_totalvolume	number	总体积(M)
+sub_unit_id	string	单位(M)ID
+sub_unit_name	string	单位(M)名称
+sub_unit_number	string	单位(M)编码
+sub_unit_type	string	单位类型(M)
+sub_volume	number	体积(M)
+sub_volume_unit_id	string	体积单位(M)ID
+sub_volume_unit_name	string	体积单位(M)名称
+sub_volume_unit_number	string	体积单位(M)编码
+sub_weight_unit_id	string	重量单位(M)ID
+sub_weight_unit_name	string	重量单位(M)名称
+sub_weight_unit_number	string	重量单位(M)编码
+un_out_qty	number	已执行未领料数量
+unio_out_qty	number	未执行领料数量
+响应示例
+{
+	"data":{
+		"audit_time":"2020-03-10 16:23:42",
+		"auditor_id":"3",
+		"auditor_name":"审核人A",
+		"auditor_number":"003",
+		"bill_close_state":" S ",
+		"bill_date":"2020-03-10 16:23:42",
+		"bill_no":"001",
+		"bill_status":"A",
+		"close_id":"222",
+		"close_name":"完工A",
+		"close_number":"0002",
+		"close_time":"2020-03-10 16:23:42",
+		"create_time":"2020-04-10 16:23:4",
+		"creator_id":"122",
+		"creator_name":"制单人",
+		"creatorid_number":"17",
+		"custom_field":{},
+		"dept_id":"22",
+		"dept_name":"生产车间",
+		"dept_number":"CJ0001",
+		"emp_id":"122",
+		"emp_name":"计划员",
+		"empid_number":"JHY0001",
+		"id":"844140965240254564",
+		"io_status":"A",
+		"material_entity":[
+			{
+				"auto_close_time":"BOM001",
+				"aux1_id":"1",
+				"aux1_name":"AXU1",
+				"aux1_number":"AXU001",
+				"aux2_id":"2",
+				"aux2_name":"AXUMC2",
+				"aux2_number":"AXU002",
+				"aux3_id":"3",
+				"aux3_name":"AXUMC3",
+				"aux3_number":"AXU003",
+				"aux4_id":"4",
+				"aux4_name":"AXUMC4",
+				"aux4_number":"AXU004",
+				"aux5_id":"5",
+				"aux5_name":"AXUMC5",
+				"aux5_number":"AXU005",
+				"aux_coefficient":1,
+				"aux_qty":33,
+				"aux_unit_id":"22",
+				"aux_unit_number":"dd02",
+				"aux_unit_type":"1",
+				"auxprop_id":"12",
+				"auxprop_name":"辅助属性",
+				"auxprop_sku_export":"SKU001",
+				"auxpropid_number":"AX0002",
+				"auxunitid_name":"黑色",
+				"barcode":"B0001",
+				"base_qty":22,
+				"base_unit_id":"33",
+				"base_unit_name":"个",
+				"base_unit_number":"003",
+				"batch_no":"B003",
+				"bom_id":"xx",
+				"bom_number":"BOM001",
+				"caculate_coefficient":3,
+				"closestate":"1",
+				"coefficient":1,
+				"comment":"备注",
+				"conversion_rate":"xx",
+				"custom_entity_field":{},
+				"customer_id":"1",
+				"customer_name":"1",
+				"customer_number":"1",
+				"deffloat_qty":33,
+				"deffloat_unit_id":"12",
+				"deffloat_unit_name":"斤",
+				"deffloat_unit_number":"J",
+				"entry_ios_tatus":"A",
+				"entry_realio_status":"Z",
+				"entry_status":"Z",
+				"exp_valid_qty":33,
+				"gross_weight":22,
+				"hclose_qty":33,
+				"id":"844140965240254564",
+				"in_base_qty":44,
+				"in_base_qty2":33,
+				"in_deffloat_qty":23,
+				"in_deffloat_qty2":44,
+				"in_qty":33,
+				"in_qty2":33,
+				"input_coefficient":3,
+				"instant_qty":33,
+				"inv_baseqty":44,
+				"inv_baseqty2":33,
+				"inv_qty":33,
+				"is_main":null,
+				"is_sub":true,
+				"key_base_qty":22,
+				"key_qty":33,
+				"kfdate":"2022-08-09",
+				"kfperiod":200,
+				"kftype":"2",
+				"material_id":"22",
+				"material_model":"ZF001",
+				"material_name":"SP002",
+				"material_number":"992",
+				"net_weight":33.33,
+				"out_stock_status":"C",
+				"package":"xx",
+				"picked_base_qty":33,
+				"picked_qty":44,
+				"picture":"33",
+				"plan_commit_date":"2022-09-09",
+				"plan_finish_date":"20-03-03",
+				"pro_license":"xxx",
+				"pro_place":"xx",
+				"pro_reg_no":"xx",
+				"qty":22,
+				"real_in_baseqty":22,
+				"real_in_qty":22,
+				"real_out_stock_status":"A",
+				"real_unin_qty":33,
+				"return_base_qty":33,
+				"return_baseq_qty2":22,
+				"return_deffloat_qty2":33,
+				"return_qty":2,
+				"return_qty2":2,
+				"returndeffloatqty":33,
+				"sale_order_no":"cc",
+				"seq":22,
+				"sp_id":"55",
+				"sp_name":"xx",
+				"sp_number":"xx02",
+				"src_bill_no":"33",
+				"src_entry_id":"44",
+				"src_inter_id":"44",
+				"src_order_entry_id":"22",
+				"src_order_entry_seq":"cc",
+				"src_orderinter_id":"00",
+				"src_seq":33,
+				"stock_id":"22",
+				"stock_name":"仓库1",
+				"stock_number":"CK001",
+				"sub_material_entity":[
+					{
+						"base_qty_loss":1,
+						"bom_user_define1":"xx",
+						"bom_user_define2":"xx",
+						"bom_user_define3":"xx",
+						"deffloat_qty_loss":3,
+						"den_qty_scrap":4,
+						"fixloss":4,
+						"fixloss_scrap":33,
+						"id":"844140965240254564",
+						"is_keyitem":false,
+						"issue_pattern":"A",
+						"material_note":"xx",
+						"must_qty":33,
+						"num_qty_scrap":44,
+						"qty_loss":44,
+						"real_base_out_qty":444,
+						"real_un_out_qty":44,
+						"seq":1,
+						"station":"xx",
+						"std_base_qty_scrap":33,
+						"std_qty_scrap":44,
+						"sub_aux1_id":"1",
+						"sub_aux1_name":"xx",
+						"sub_aux1_number":"xx",
+						"sub_aux2_id":"xx",
+						"sub_aux2_name":"xx",
+						"sub_aux2_number":"xx",
+						"sub_aux3_id":"2",
+						"sub_aux3_name":"xx",
+						"sub_aux3_number":"003",
+						"sub_aux4_id":"5",
+						"sub_aux4_name":"xx",
+						"sub_aux4_number":"0035",
+						"sub_aux5_id":"36",
+						"sub_aux5_name":"xx",
+						"sub_aux5_number":"0038",
+						"sub_aux_coefficient":4,
+						"sub_aux_unit_id":"44",
+						"sub_aux_unit_name":"xx",
+						"sub_aux_unit_number":"",
+						"sub_aux_unit_type":"1",
+						"sub_auxprop_id":"xxx",
+						"sub_auxprop_name":"xx",
+						"sub_auxprop_number":"xx",
+						"sub_auxqty":1,
+						"sub_barcode":"00x",
+						"sub_base_must_qty":2,
+						"sub_base_out_qty":3,
+						"sub_base_out_qty2":3,
+						"sub_base_qty":4,
+						"sub_baseunit_id":"53",
+						"sub_baseunit_name":"xx",
+						"sub_baseunit_number":"0055",
+						"sub_batchno":"xxx",
+						"sub_caculate_coefficient":33,
+						"sub_closes_tate":"2",
+						"sub_coefficient":44,
+						"sub_conversion_rate":"xx",
+						"sub_deffloat_out_qty":3,
+						"sub_deffloat_out_qty2":3,
+						"sub_deffloat_qty":4,
+						"sub_deffloat_unit_id":44,
+						"sub_deffloat_unit_number":"0066",
+						"sub_deffloatunitid_name":"xx",
+						"sub_entry_status":"Z",
+						"sub_gross_weight":44,
+						"sub_input_coefficient":44,
+						"sub_inv_base_qty":5,
+						"sub_inv_qty":5,
+						"sub_kfperiod":33,
+						"sub_material_id":"74",
+						"sub_material_model":"ZF001",
+						"sub_material_name":"xx",
+						"sub_material_number":"002",
+						"sub_net_weight":44,
+						"sub_out_qty":33,
+						"sub_out_qty2":3,
+						"sub_package":"xx",
+						"sub_picture":"xx",
+						"sub_prolicense":"xx",
+						"sub_proplace":"xx",
+						"sub_proregno":"xx",
+						"sub_qty":2,
+						"sub_real_base_return_qty":3,
+						"sub_real_base_returnqty2":4,
+						"sub_real_out_qty":3,
+						"sub_real_return_qty":3,
+						"sub_real_return_qty2":3,
+						"sub_return_deffloat_qty":3,
+						"sub_rt_deffloatqty2":3,
+						"sub_sp_id":"",
+						"sub_sp_name":"c2",
+						"sub_sp_number":"CW001",
+						"sub_stock_id":"96",
+						"sub_stock_name":"xx",
+						"sub_stock_number":"0098",
+						"sub_total_netweight":33,
+						"sub_totalgrossweight":33,
+						"sub_totalvolume":33,
+						"sub_unit_id":"102",
+						"sub_unit_name":"xx",
+						"sub_unit_number":"00104",
+						"sub_unit_type":"1",
+						"sub_volume":22,
+						"sub_volume_unit_id":"106",
+						"sub_volume_unit_name":"xx",
+						"sub_volume_unit_number":"00108",
+						"sub_weight_unit_id":"110",
+						"sub_weight_unit_name":"xx",
+						"sub_weight_unit_number":"00102",
+						"un_out_qty":3,
+						"unio_out_qty":2
+					}
+				],
+				"un_io_inqty":333,
+				"unin_qty":33,
+				"unit_id":"cc",
+				"unit_name":"cc",
+				"unit_number":"xx",
+				"unit_type":"1",
+				"valid_date":"2022-03-04",
+				"volume":3,
+				"volume_unit_id":"2",
+				"volume_unit_name":"3",
+				"volume_unit_number":"xx",
+				"weight_unit_id":"x",
+				"weight_unit_name":"xx",
+				"weight_unit_number":"xx"
+			}
+		],
+		"modifier_id":"222",
+		"modifier_name":"张三",
+		"modifier_number":"0003",
+		"modify_time":"2020-03-22 16:23:42",
+		"pick_ex_status":"A",
+		"pick_status":"1",
+		"realiostatus":"A",
+		"remark":"eeee",
+		"trans_type_id":"001001",
+		"trans_type_name":"001001",
+		"trans_type_number":"001001"
+	},
+	"description":"success",
+	"errcode":0
+}
+===================================
+材料分录联动查询
+更新于2024-09-06 15:12
+复制链接
+基本信息
+用途说明：材料分录联动查询
+请求方式：POST
+请求地址：https://api.kingdee.com/jdy/v2/pm/bom_material
+请求参数
+headers参数
+参数名称	参数示例	是否必填	参数说明
+Content-Type	application/json	true	固定传：application/json
+X-Api-ClientID	205022	true	应用id，创建指引
+X-Api-Auth-Version	2.0	true	固定传:2.0
+X-Api-TimeStamp	1655775240000	true	当前时间毫秒时间戳，有效期为5min
+X-Api-SignHeaders	X-Api-TimeStamp,X-Api-Nonce	true	固定传：X-Api-TimeStamp,X-Api-Nonce
+X-Api-Nonce	1655775240000	true	随机正整数
+X-Api-Signature	xxx	true	参考加密规则
+app-token	xxx	true	产品账套级别的token，获取指引
+X-GW-Router-Addr	https://tf.jdy.com	true	IDC域名，获取appKey返回消息体内的domain字段
+body参数
+参数名称	参数类型	是否必填	参数说明
+bill_type	string	true	单据类型(mo_task_bill)
+material_entity	List <materialEntity>	true	产品分录(值可以对应的任务单或加工单详情中的材料分录,如果是根据选中产品带出材料,多个产品.如果是材料联动,只填一个产品)
+change_field	string	false	材料分录变动的字段名,会根据对应修改字段联动其他值,如sub_qty,会自动根据计划投料数联动其他分子分母信息
+trans_type_id	string	false	单据的业务类型id
+materialEntity
+
+参数名称	参数类型	是否必填	参数说明
+material_id	string	true	商品编码id
+plan_commit_date	string	true	计划开工日期（格式：2019-01-01）
+plan_finish_date	string	true	计划完工日期（格式：2019-01-01）
+qty	number	true	数量
+unit_id	string	true	单位ID
+aux_id1	string	false	辅助属性分类对应的辅助属性1ID(辅助属性商品必填)
+aux_id2	string	false	辅助属性分类对应的辅助属性2ID(辅助属性商品必填)
+aux_id3	string	false	辅助属性分类对应的辅助属性3ID(辅助属性商品必填)
+aux_id4	string	false	辅助属性分类对应的辅助属性4ID(辅助属性商品必填)
+aux_id5	string	false	辅助属性分类对应的辅助属性5ID(辅助属性商品必填)
+aux_prop_id	string	false	辅助属性分录id(辅助属性商品必填)
+aux_qty	number	false	辅助数量
+aux_unit_id	string	false	辅助单位ID
+batch_no	string	false	生产批次
+bom_id	string	false	如果没有值,且材料分录没有值,如果产品配置了BOM会自动带出
+comment	string	false	商品行备注
+customer_id	string	false	客户ID
+pro_license	string	false	生产许可证
+pro_place	string	false	产地
+pro_reg_no	string	false	注册证号
+seq	string	false	分录行号
+sp_id	string	false	仓位id
+src_bill_no	string	false	源单单号
+src_bill_type_id	string	false	源单类型：销售订单sal_bill_order
+src_entry_id	string	false	源单分录id
+src_inter_id	string	false	源单id
+src_seq	string	false	源单行号
+stock_id	string	false	仓库id
+sub_material_entity	List <subMaterialEntity>	false	材料分录
+subMaterialEntity
+
+参数名称	参数类型	是否必填	参数说明
+issue_pattern	string	ture	发料方式D：直接领料 A：倒冲领料 B：不领料
+den_qty_scrap	string	true	产品产量（分母）
+num_qty_scrap	string	true	材料用量（分子）
+sub_material_id	string	true	物料编码ID
+sub_qty	number	true	计划投料数
+sub_unit_id	string	true	单位(M)ID
+bom_user_define1	string	false	BOM行备注1
+bom_user_define2	string	false	BOM行备注2
+bom_user_define3	string	false	BOM行备注3
+def_float_qty_loss	string	false	默认浮动单位损耗数量
+fix_loss	string	false	固定损耗
+fix_loss_scrap	string	false	损耗率（%）
+material_note	string	false	物料行备注
+seq	string	false	分录行号
+station	string	false	工位
+sub_aux1_id	string	false	辅助属性(M)1ID
+sub_aux2_id	string	false	辅助属性(M)2ID
+sub_aux3_id	string	false	辅助属性(M)3ID
+sub_aux4_id	string	false	辅助属性(M)4ID
+sub_aux5_id	string	false	辅助属性(M)5ID
+sub_aux_prop_id	string	false	辅助属性(M)ID
+sub_aux_qty	string	false	辅助数量（M）
+sub_aux_unit_id	string	false	辅助单位(M)ID
+sub_pro_license	string	false	生产许可证(M)
+sub_pro_place	string	false	产地(M)
+sub_pro_reg_no	string	false	注册证号(M)
+sub_sp_id	string	false	仓位ID
+sub_stock_id	string	false	仓库ID
+请求示例
+curl --location --request  post 'https://api.kingdee.com/jdy/v2/pm/bom_material' \
+--header 'Content-Type: application/json' \
+--header 'X-Api-ClientID: 205022' \
+--header 'X-Api-Auth-Version: 2.0' \
+--header 'X-Api-TimeStamp: 1655775240000' \
+--header 'X-Api-Nonce: 1655775240000' \
+--header 'X-Api-SignHeaders: X-Api-TimeStamp,X-Api-Nonce' \
+--header 'X-Api-Signature: xxx' \
+--header 'app-token: xxx' \
+--header 'X-GW-Router-Addr: https://tf.jdy.com' \
+--data-row '
+{
+	"bill_type":"10",
+	"change_field":"10",
+	"material_entity":[
+		{
+			"aux_id1":"10",
+			"aux_id2":"20",
+			"aux_id3":"30",
+			"aux_id4":"30",
+			"aux_id5":"30",
+			"aux_prop_id":"100",
+			"aux_qty":11,
+			"aux_unit_id":"1",
+			"batch_no":"1",
+			"bom_id":"1",
+			"comment":"2050332",
+			"customer_id":"1",
+			"material_id":"7883342231644",
+			"plan_commit_date":"1",
+			"plan_finish_date":"1",
+			"pro_license":"2050332",
+			"pro_place":"广东",
+			"pro_reg_no":"2050332",
+			"qty":11,
+			"seq":"001",
+			"sp_id":null,
+			"src_bill_no":"1",
+			"src_bill_type_id":"1",
+			"src_entry_id":"1",
+			"src_inter_id":"10",
+			"src_seq":"4",
+			"stock_id":"788176130963169280",
+			"sub_material_entity":[
+				{
+					"bom_user_define1":"1",
+					"bom_user_define2":"1",
+					"bom_user_define3":"1",
+					"def_float_qty_loss":"1",
+					"den_qty_scrap":"1",
+					"fix_loss":"1",
+					"fix_loss_scrap":"1",
+					"issue_pattern":"D",
+					"material_note":"2050332",
+					"num_qty_scrap":"1",
+					"seq":"1",
+					"station":"2050332",
+					"sub_aux1_id":"10",
+					"sub_aux2_id":"20",
+					"sub_aux3_id":"30",
+					"sub_aux4_id":"30",
+					"sub_aux5_id":"30",
+					"sub_aux_prop_id":"100",
+					"sub_aux_qty":"1",
+					"sub_aux_unit_id":"2050332",
+					"sub_material_id":"788334223164455936",
+					"sub_pro_license":"2050332",
+					"sub_pro_place":"广东",
+					"sub_pro_reg_no":"2050332",
+					"sub_qty":2050332,
+					"sub_sp_id":"2050332",
+					"sub_stock_id":"2050332",
+					"sub_unit_id":"2050332"
+				}
+			],
+			"unit_id":"1"
+		}
+	],
+	"trans_type_id":"10"
+}'
+响应参数
+参数名称	参数类型	参数说明
+errcode	integer	返回码，成功时为0
+description	string	返回信息，成功时为success，失败时为具体信息
+data	Data	业务返回具体对象
+Data
+
+参数名称	参数类型	参数说明
+rows	List <Row>	
+Row
+
+参数名称	参数类型	参数说明
+qty	number	数量
+aux1_name	string	辅助属性1名称
+aux1_number	string	辅助属性1编码
+aux2_id	string	辅助属性2ID
+aux2_name	string	辅助属性2名称
+aux2_number	string	辅助属性2编码
+aux3_id	string	辅助属性3ID
+aux3_name	string	辅助属性3名称
+aux3_number	string	辅助属性3编码
+aux4_id	string	辅助属性4ID
+aux4_name	string	辅助属性4名称
+aux4_number	string	辅助属性4编码
+aux5_id	string	辅助属性5ID
+aux5_name	string	辅助属性5名称
+aux5_number	string	辅助属性5编码
+aux_id1	string	辅助属性1ID
+aux_prop_id	string	辅助属性id
+aux_prop_name	string	辅助属性名称(辅助属性商品必填)
+aux_prop_number	string	辅助属性编码
+aux_unit_id	string	单位ID
+aux_unit_name	string	辅助单位名称
+aux_unit_number	string	辅助单位编码
+batch_no	string	生产批次
+bom_id	string	BOM ID
+bom_number	string	BOM 编码
+comment	string	商品行备注
+customer_id	string	客户ID
+customer_name	string	客户名称
+customer_number	string	客户编码
+material_id	string	商品编码id
+material_name	string	商品名称
+material_number	string	商品编码
+plan_commit_date	string	计划开工日期（格式：2019-01-01）
+plan_finish_date	string	计划完工日期（格式：2019-01-01）
+pro_license	string	生产许可证
+pro_place	string	产地
+pro_reg_no	string	注册证号
+seq	string	分录行号
+sp_id	string	仓位id
+sp_name	string	仓位名称
+sp_number	string	仓位编码
+src_bill_no	string	源单单号
+src_bill_type_id	string	源单类型：销售订单sal_bill_order
+src_entry_id	string	源单分录id
+src_inter_id	string	源单id
+src_seq	string	源单行号
+stock_id	string	仓库id
+stock_name	string	仓库名称
+stock_number	string	仓库编码
+sub_material_entity	List <subMaterialEntity>	材料分录
+unit_id	string	单位ID
+unit_name	string	单位名称
+unit_number	string	单位编码
+subMaterialEntity
+
+参数名称	参数类型	参数说明
+issue_pattern	string	发料方式D：直接领料 A：倒冲领料 B：不领料
+sub_qty	number	计划投料数
+bom_user_define1	string	BOM行备注1
+bom_user_define2	string	BOM行备注2
+bom_user_define3	string	BOM行备注3
+def_float_qty_loss	string	默认浮动单位损耗数量
+den_qty_scrap	string	产品产量（分母）
+fix_loss	string	固定损耗
+fix_loss_scrap	string	损耗率（%）
+material_note	string	物料行备注
+num_qty_scrap	string	材料用量（分子）
+seq	string	分录行号
+station	string	工位
+sub_aux1_id	string	辅助属性(M)1ID
+sub_aux1_name	string	辅助属性(M)1名称
+sub_aux1_number	string	辅助属性(M)1编码
+sub_aux2_id	string	辅助属性(M)2ID
+sub_aux2_name	string	辅助属性(M)2名称
+sub_aux2_number	string	辅助属性(M)2编码
+sub_aux3_id	string	辅助属性(M)3ID
+sub_aux3_name	string	辅助属性(M)3名称
+sub_aux3_number	string	辅助属性(M)3编码
+sub_aux4_id	string	辅助属性(M)4ID
+sub_aux4_name	string	辅助属性(M)4名称
+sub_aux4_number	string	辅助属性(M)4编码
+sub_aux5_id	string	辅助属性(M)5ID
+sub_aux5_name	string	辅助属性(M)5名称
+sub_aux5_number	string	辅助属性(M)5编码
+sub_aux_prop_id	string	物料编码ID
+sub_aux_prop_name	string	物料编码名称
+sub_aux_prop_number	string	物料编码编码
+sub_aux_qty	string	辅助数量（M）
+sub_aux_unit_id	string	辅助单位(M)ID
+sub_aux_unit_name	string	辅助单位(M)名称
+sub_aux_unit_number	string	辅助单位(M)编码
+sub_material_id	string	物料编码ID
+sub_material_name	string	物料编码名称
+sub_material_number	string	物料编码编码
+sub_pro_license	string	生产许可证(M)
+sub_pro_place	string	产地(M)
+sub_pro_reg_no	string	注册证号(M)
+sub_sp_id	string	仓位ID
+sub_sp_name	string	仓位名称
+sub_sp_number	string	仓位编码
+sub_stock_id	string	仓库ID
+sub_stock_name	string	仓库名称
+sub_stock_number	string	仓库编码
+sub_unit_id	string	单位(M)ID
+sub_unit_name	string	单位(M)名称
+sub_unit_number	string	单位(M)编码
+响应示例
+{
+	"data":{
+		"rows":[
+			{
+				"aux1_name":"10",
+				"aux1_number":"10",
+				"aux2_id":"10",
+				"aux2_name":"10",
+				"aux2_number":"10",
+				"aux3_id":"10",
+				"aux3_name":"10",
+				"aux3_number":"10",
+				"aux4_id":"10",
+				"aux4_name":"10",
+				"aux4_number":"10",
+				"aux5_id":"10",
+				"aux5_name":"10",
+				"aux5_number":"10",
+				"aux_id1":"10",
+				"aux_prop_id":"788334",
+				"aux_prop_name":"111",
+				"aux_prop_number":"7883342",
+				"aux_unit_id":"1",
+				"aux_unit_name":"1",
+				"aux_unit_number":"1",
+				"batch_no":"1",
+				"bom_id":"1",
+				"bom_number":"1",
+				"comment":"2050332",
+				"customer_id":"1",
+				"customer_name":"1",
+				"customer_number":"112",
+				"material_id":"7883342231644",
+				"material_name":"耳机",
+				"material_number":"7883342",
+				"plan_commit_date":"1",
+				"plan_finish_date":"1",
+				"pro_license":"2050332",
+				"pro_place":"广东",
+				"pro_reg_no":"2050332",
+				"qty":11,
+				"seq":"001",
+				"sp_id":null,
+				"sp_name":null,
+				"sp_number":null,
+				"src_bill_no":"1",
+				"src_bill_type_id":"1",
+				"src_entry_id":"1",
+				"src_inter_id":"10",
+				"src_seq":"4",
+				"stock_id":"788176130963169280",
+				"stock_name":"280",
+				"stock_number":"788176130",
+				"sub_material_entity":[
+					{
+						"bom_user_define1":"1",
+						"bom_user_define2":"1",
+						"bom_user_define3":"1",
+						"def_float_qty_loss":"1",
+						"den_qty_scrap":"1",
+						"fix_loss":"1",
+						"fix_loss_scrap":"1",
+						"issue_pattern":"D",
+						"material_note":"2050332",
+						"num_qty_scrap":"1",
+						"seq":"1",
+						"station":"2050332",
+						"sub_aux1_id":"7883342231",
+						"sub_aux1_name":"afa",
+						"sub_aux1_number":"7883342231",
+						"sub_aux2_id":"7883342231",
+						"sub_aux2_name":"afa",
+						"sub_aux2_number":"7883342231",
+						"sub_aux3_id":"7883342231",
+						"sub_aux3_name":"afa",
+						"sub_aux3_number":"7883342231",
+						"sub_aux4_id":"7883342231",
+						"sub_aux4_name":"afa",
+						"sub_aux4_number":"7883342231",
+						"sub_aux5_id":"7883342231",
+						"sub_aux5_name":"afa",
+						"sub_aux5_number":"7883342231",
+						"sub_aux_prop_id":"7883342231",
+						"sub_aux_prop_name":"afa",
+						"sub_aux_prop_number":"7883342231",
+						"sub_aux_qty":"1",
+						"sub_aux_unit_id":"2050332",
+						"sub_aux_unit_name":"2050332",
+						"sub_aux_unit_number":"2050332",
+						"sub_material_id":"7883342231",
+						"sub_material_name":"afa",
+						"sub_material_number":"7883342231",
+						"sub_pro_license":"2050332",
+						"sub_pro_place":"广东",
+						"sub_pro_reg_no":"2050332",
+						"sub_qty":2050332,
+						"sub_sp_id":"2050332",
+						"sub_sp_name":"2050332",
+						"sub_sp_number":"2050332",
+						"sub_stock_id":"2050332",
+						"sub_stock_name":"halou",
+						"sub_stock_number":"2050332",
+						"sub_unit_id":"2050332",
+						"sub_unit_name":"2050332",
+						"sub_unit_number":"2050332"
+					}
+				],
+				"unit_id":"1",
+				"unit_name":"1",
+				"unit_number":"1"
+			}
+		]
+	},
+	"description":"success",
+	"errcode":0
+}
+===================================
+根据产品查询BOM
+更新于1970-01-01 08:00
+复制链接
+基本信息
+用途说明：根据产品查询BOM
+请求方式：POST
+请求地址：https://api.kingdee.com/jdy/v2/pm/bom
+请求参数
+headers参数
+参数名称	参数示例	是否必填	参数说明
+Content-Type	application/json	true	固定传：application/json
+X-Api-ClientID	205022	true	应用id，创建指引
+X-Api-Auth-Version	2.0	true	固定传:2.0
+X-Api-TimeStamp	1655775240000	true	当前时间毫秒时间戳，有效期为5min
+X-Api-SignHeaders	X-Api-TimeStamp,X-Api-Nonce	true	固定传：X-Api-TimeStamp,X-Api-Nonce
+X-Api-Nonce	1655775240000	true	随机正整数
+X-Api-Signature	xxx	true	参考加密规则
+app-token	xxx	true	产品账套级别的token，获取指引
+X-GW-Router-Addr	https://tf.jdy.com	true	IDC域名，获取appKey返回消息体内的domain字段
+body参数
+参数名称	参数类型	是否必填	参数说明
+material_ids	List <MaterialList>	true	商品id
+MaterialList
+
+参数名称	参数类型	是否必填	参数说明
+aux_prop_id	string	false	辅助属性ID 辅助商品必录
+material_id	string	false	产品ID
+请求示例
+curl --location --request  post 'https://api.kingdee.com/jdy/v2/pm/bom' \
+--header 'Content-Type: application/json' \
+--header 'X-Api-ClientID: 205022' \
+--header 'X-Api-Auth-Version: 2.0' \
+--header 'X-Api-TimeStamp: 1655775240000' \
+--header 'X-Api-Nonce: 1655775240000' \
+--header 'X-Api-SignHeaders: X-Api-TimeStamp,X-Api-Nonce' \
+--header 'X-Api-Signature: xxx' \
+--header 'app-token: xxx' \
+--header 'X-GW-Router-Addr: https://tf.jdy.com' \
+--data-row '
+{
+	"material_ids":[
+		{
+			"aux_prop_id":"10",
+			"material_id":"10"
+		}
+	]
+}'
+响应参数
+参数名称	参数类型	参数说明
+errcode	integer	返回码，成功时为0
+description	string	返回信息，成功时为success，失败时为具体信息
+data	Data	业务返回具体对象
+Data
+
+参数名称	参数类型	参数说明
+aux_prop_id	string	辅助属性ID
+bom_list	List <bomList>	BOM集合
+material_id	string	产品ID
+bomList
+
+参数名称	参数类型	参数说明
+id	string	BOM集合
+name	string	BOM单编号
+响应示例
+{
+	"data":{
+		"aux_prop_id":"10",
+		"bom_list":[
+			{
+				"id":"10",
+				"name":"10"
+			}
+		],
+		"material_id":"10"
+	},
+	"description":"success",
+	"errcode":0
+}
+===================================
+生产任务单保存
+更新于2025-06-19 21:26
+复制链接
+基本信息
+用途说明：生产任务单保存
+请求方式：POST
+请求地址：https://api.kingdee.com/jdy/v2/pm/mo_task_bill
+请求参数
+headers参数
+参数名称	参数示例	是否必填	参数说明
+Content-Type	application/json	true	固定传：application/json
+X-Api-ClientID	205022	true	应用id，创建指引
+X-Api-Auth-Version	2.0	true	固定传:2.0
+X-Api-TimeStamp	1655775240000	true	当前时间毫秒时间戳，有效期为5min
+X-Api-SignHeaders	X-Api-TimeStamp,X-Api-Nonce	true	固定传：X-Api-TimeStamp,X-Api-Nonce
+X-Api-Nonce	1655775240000	true	随机正整数
+X-Api-Signature	xxx	true	参考加密规则
+app-token	xxx	true	产品账套级别的token，获取指引
+X-GW-Router-Addr	https://tf.jdy.com	true	IDC域名，获取appKey返回消息体内的domain字段
+body参数
+参数名称	参数类型	是否必填	参数说明
+bill_date	string	true	单据日期（格式：2019-01-01）
+bill_no	string	true	单据编号
+dept_id	string	true	生产车间ID
+emp_id	string	true	计划员ID
+material_entity	List <MaterialEntity>	true	商品分录
+mul_bill_label	List <MulBillLabel>	true	单据标签
+trans_type_id	string	true	业务类型ID
+custom_field	Map <string>	false	自定义字段使用指南
+id	string	false	单据id，新增不填，更新时必填（id为空时代表新增单据）
+remark	string	false	单据备注
+MulBillLabel
+
+参数名称	参数类型	是否必填	参数说明
+id	string	true	主键
+name	string	false	标签
+number	string	false	标签编码
+MaterialEntity
+
+参数名称	参数类型	是否必填	参数说明
+material_id	string	true	商品编码id
+plan_commit_date	string	true	计划开工日期（格式：2019-01-01）
+plan_finish_date	string	true	计划完工日期（格式：2019-01-01）
+qty	number	true	数量
+unit_id	string	true	单位id
+aux_id1	string	false	辅助属性分类对应的辅助属性1ID(辅助属性商品必填)
+aux_id2	string	false	辅助属性分类对应的辅助属性2ID(辅助属性商品必填)
+aux_id3	string	false	辅助属性分类对应的辅助属性3ID(辅助属性商品必填)
+aux_id4	string	false	辅助属性分类对应的辅助属性4ID(辅助属性商品必填)
+aux_id5	string	false	辅助属性分类对应的辅助属性5ID(辅助属性商品必填)
+aux_prop_id	string	false	辅助属性分录id(辅助属性商品必填)
+aux_qty	number	false	辅助单位数量
+aux_unit_id	string	false	辅助单位id
+batch_no	string	false	生产批次
+bom_id	string	false	BOM的id，如果sub_material_entity没有值，会根据BOM会自动带出
+comment	string	false	商品行备注
+custom_entity_field	Map <string>	false	自定义字段使用指南
+customer_id	string	false	客户id
+id	string	false	分录id，新增不传该字段，修改必传
+pro_license	string	false	生产许可证
+pro_place	string	false	产地
+pro_reg_no	string	false	注册证号
+seq	string	false	分录行号
+sp_id	string	false	仓位id
+src_bill_no	string	false	源单单号
+src_bill_type_id	string	false	源单类型：销售订单sal_bill_order
+src_entry_id	string	false	源单分录id
+src_inter_id	string	false	源单id
+src_seq	string	false	源单行号
+stock_id	string	false	仓库id
+sub_material_entity	List <SubMaterialEntity>	false	材料分录
+SubMaterialEntity
+
+参数名称	参数类型	是否必填	参数说明
+den_qty_scrap	string	true	产品产量（分母）
+num_qty_scrap	string	true	材料用量（分子）
+sub_material_id	string	true	物料编码ID
+sub_qty	number	true	计划投料数
+sub_unit_id	string	true	单位(M)ID
+bom_user_define1	string	false	BOM行备注1
+bom_user_define2	string	false	BOM行备注2
+bom_user_define3	string	false	BOM行备注3
+def_float_qty_loss	string	false	默认浮动单位损耗数量
+fix_loss	string	false	固定损耗
+fix_loss_scrap	string	false	损耗率（%）
+id	string	false	ID
+material_note	string	false	物料行备注
+seq	string	false	分录行号
+station	string	false	工位
+sub_aux1_id	string	false	辅助属性(M)1ID
+sub_aux2_id	string	false	辅助属性(M)2ID
+sub_aux3_id	string	false	辅助属性(M)3ID
+sub_aux4_id	string	false	辅助属性(M)4ID
+sub_aux5_id	string	false	辅助属性(M)5ID
+sub_aux_prop_id	string	false	辅助属性(M)ID
+sub_aux_qty	string	false	辅助数量（M）
+sub_aux_unit_id	string	false	辅助单位(M)ID
+sub_pro_license	string	false	生产许可证(M)
+sub_pro_place	string	false	产地(M)
+sub_pro_reg_no	string	false	注册证号(M)
+sub_sp_id	string	false	仓位ID
+sub_stock_id	string	false	仓库ID
+请求示例
+curl --location --request  post 'https://api.kingdee.com/jdy/v2/pm/mo_task_bill' \
+--header 'Content-Type: application/json' \
+--header 'X-Api-ClientID: 205022' \
+--header 'X-Api-Auth-Version: 2.0' \
+--header 'X-Api-TimeStamp: 1655775240000' \
+--header 'X-Api-Nonce: 1655775240000' \
+--header 'X-Api-SignHeaders: X-Api-TimeStamp,X-Api-Nonce' \
+--header 'X-Api-Signature: xxx' \
+--header 'app-token: xxx' \
+--header 'X-GW-Router-Addr: https://tf.jdy.com' \
+--data-row '
+{
+	"bill_date":"10",
+	"bill_no":"10",
+	"custom_field":{},
+	"dept_id":"10",
+	"emp_id":"10",
+	"id":"10",
+	"material_entity":[
+		{
+			"aux_id1":"10",
+			"aux_id2":"20",
+			"aux_id3":"30",
+			"aux_id4":"30",
+			"aux_id5":"30",
+			"aux_prop_id":"100",
+			"aux_qty":1,
+			"aux_unit_id":"1",
+			"batch_no":"1",
+			"bom_id":"1",
+			"comment":"2050332",
+			"custom_entity_field":{},
+			"customer_id":"1",
+			"id":"1",
+			"material_id":"788334223164455936",
+			"plan_commit_date":"1",
+			"plan_finish_date":"1",
+			"pro_license":"2050332",
+			"pro_place":"广东",
+			"pro_reg_no":"2050332",
+			"qty":11,
+			"seq":"001",
+			"sp_id":null,
+			"src_bill_no":"1",
+			"src_bill_type_id":"1",
+			"src_entry_id":"1",
+			"src_inter_id":"10",
+			"src_seq":"4",
+			"stock_id":"788176130963169280",
+			"sub_material_entity":[
+				{
+					"bom_user_define1":"1",
+					"bom_user_define2":"1",
+					"bom_user_define3":"1",
+					"def_float_qty_loss":"1",
+					"den_qty_scrap":"1",
+					"fix_loss":"1",
+					"fix_loss_scrap":"1",
+					"id":"1",
+					"material_note":"2050332",
+					"num_qty_scrap":"1",
+					"seq":"1",
+					"station":"2050332",
+					"sub_aux1_id":"10",
+					"sub_aux2_id":"20",
+					"sub_aux3_id":"30",
+					"sub_aux4_id":"30",
+					"sub_aux5_id":"30",
+					"sub_aux_prop_id":"100",
+					"sub_aux_qty":"1",
+					"sub_aux_unit_id":"2050332",
+					"sub_material_id":"788334223164455936",
+					"sub_pro_license":"2050332",
+					"sub_pro_place":"广东",
+					"sub_pro_reg_no":"2050332",
+					"sub_qty":2050332,
+					"sub_sp_id":"2050332",
+					"sub_stock_id":"2050332",
+					"sub_unit_id":"2050332"
+				}
+			],
+			"unit_id":"1"
+		}
+	],
+	"mul_bill_label":[
+		{
+			"id":"10",
+			"name":"10",
+			"number":"10"
+		}
+	],
+	"remark":"10",
+	"trans_type_id":"10"
+}'
+响应参数
+参数名称	参数类型	参数说明
+errcode	integer	返回码，成功时为0
+description	string	返回信息，成功时为success，失败时为具体信息
+data	Data	业务返回具体对象
+Data
+
+参数名称	参数类型	参数说明
+id_number_map	Map <string>	id与编码map
+ids	List <string>	单据id数组对象
+响应示例
+{
+	"data":{
+		"id_number_map":{},
+		"ids":[
+			"1"
+		]
+	},
+	"description":"success",
+	"errcode":0
+}
+

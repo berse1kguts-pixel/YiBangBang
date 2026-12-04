@@ -1,0 +1,44 @@
+{
+  "name": "ybb-hanger-collector-desktop",
+  "version": "1.0.0",
+  "description": "衣帮帮 MES 吊挂边缘数采桌面客户端 (Vue3 + TypeScript + Arco Design)",
+  "private": true,
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "desktop": "electron .",
+    "build:exe": "npm run build && electron-builder --win --dir",
+    "dist": "npm run build && electron-builder --win portable"
+  },
+  "dependencies": {
+    "@arco-design/web-vue": "^2.57.0",
+    "mysql2": "^3.25.0",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "electron": "^33.3.1",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7",
+    "vue-tsc": "^2.2.0"
+  },
+  "build": {
+    "appId": "com.ybb.mes.hanger.collector",
+    "productName": "ybb-hanger-collector",
+    "directories": {
+      "output": "dist_v8"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "win": {
+      "icon": "electron/icon.ico",
+      "target": [
+        "dir"
+      ]
+    }
+  }
+}

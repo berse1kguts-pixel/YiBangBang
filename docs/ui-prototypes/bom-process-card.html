@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOM 工序卡片页 · 视觉预览</title>
+<style>
+:root {
+  --bg-canvas: #f1f5f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f4f7fb;
+  --border-subtle: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text-primary: #090d16;
+  --text-secondary: #1e293b;
+  --text-muted: #64748b;
+  --accent-primary: #1d4ed8;
+  --accent-border: #93c5fd;
+  --status-success: #047857;
+  --status-success-bg: #ecfdf5;
+  --status-warning: #b45309;
+  --status-warning-bg: #fffbeb;
+  --radius-card: 16px;
+  --shadow-card: 0 2px 6px rgba(15, 23, 42, .04), inset 0 1px 0 rgba(255,255,255,.9);
+  --shadow-float: 0 20px 32px -8px rgba(15,23,42,.12), 0 4px 12px -2px rgba(15,23,42,.06);
+  --stitch-color: rgba(21, 96, 66, .30);
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 32px 24px 60px;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: var(--font-mono); }
+.wrap { max-width: 1040px; margin: 0 auto; }
+.head { margin-bottom: 20px; }
+.head h1 { margin: 0 0 6px; font-size: 20px; letter-spacing: -.01em; }
+.head p { margin: 0; font-size: 12px; color: var(--text-muted); line-height: 1.7; }
+.tag-note { display: inline-block; margin-top: 8px; padding: 3px 9px; border-radius: 5px; background: #fff; border: 1px solid var(--border-subtle); font-size: 11px; color: var(--text-muted); }
+
+/* 模拟 PageLayout 的工具条 */
+.fake-toolbar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 12px 16px; margin-bottom: 16px;
+  background: var(--bg-surface); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+}
+.fake-input {
+  width: 260px; height: 32px; padding: 0 11px; display: flex; align-items: center;
+  border: 1px solid var(--border-subtle); border-radius: 10px;
+  font-size: 12px; color: var(--text-muted); background: #fff;
+}
+.fake-btn {
+  height: 32px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px;
+  border-radius: 10px; font-size: 12px; border: 1px solid var(--border-subtle);
+  background: #fff; color: var(--text-secondary);
+}
+.fake-btn.primary { background: var(--accent-primary); color: #fff; border-color: var(--accent-primary); }
+.count-tip { margin-left: auto; font-size: 12px; color: var(--text-muted); }
+.count-tip b { color: var(--text-primary); }
+
+/* ============ 以下与 BomProcessView.vue 的 scoped 样式一致 ============ */
+.proc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.proc-card {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow .18s ease, border-color .18s ease;
+}
+.proc-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow-float); }
+.pc-accent { display: block; height: 3px; background: var(--accent-primary); }
+.proc-card.is-review .pc-accent { background: #d97706; }
+.proc-card.is-unbound .pc-accent { background: var(--border-strong); }
+
+.pc-head { display: flex; align-items: center; gap: 7px; padding: 12px 14px 0; }
+.pc-no { font-size: 15px; font-weight: 700; letter-spacing: -.01em; color: var(--text-primary); }
+.ver-tag {
+  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+  background: #eef4ff; color: #1e3a8a; border: 1px solid #cbdcff; font-family: var(--font-mono);
+}
+.pc-status {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: auto;
+  padding: 2px 8px; border-radius: 5px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+}
+.pc-status .pc-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.pc-status.is-bound { background: var(--status-success-bg); color: var(--status-success); }
+.pc-status.is-review { background: var(--status-warning-bg); color: var(--status-warning); }
+.pc-status.is-unbound { background: var(--bg-subtle); color: var(--text-muted); }
+
+.pc-product {
+  padding: 7px 14px 0; overflow: hidden; font-size: 12.5px; font-weight: 600;
+  color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap;
+}
+.pc-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  padding: 5px 14px 0; font-size: 11px; color: var(--text-muted);
+}
+.pc-meta .sep { color: var(--border-strong); }
+.pc-divider { margin: 10px 14px; border-top: 1px dashed var(--stitch-color); }
+
+.pc-groups { flex: 1; padding: 0 14px; }
+.pc-group + .pc-group { margin-top: 9px; }
+.pc-group-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 4px; font-size: 10px; letter-spacing: .05em; color: var(--text-muted);
+}
+.pc-group-name { font-weight: 700; color: var(--text-secondary); }
+.pc-group-count { font-family: var(--font-mono); }
+
+.pc-step {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 44px 58px 20px;
+  align-items: center; gap: 7px; padding: 4px 0; font-size: 11.5px;
+  border-bottom: 1px dotted rgba(148,163,184,.22);
+}
+.pc-group .pc-step:last-child { border-bottom: none; }
+.pc-step-seq {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 18px; border-radius: 4px; background: var(--bg-subtle); color: var(--text-muted);
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+}
+.pc-step-name { overflow: hidden; font-weight: 600; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+.pc-step-hour { text-align: right; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); }
+.pc-step-price { text-align: right; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--accent-primary); }
+.pc-step-qc { text-align: center; font-size: 8.5px; font-weight: 700; letter-spacing: .04em; color: transparent; }
+.pc-step-qc.on { color: #dc2626; }
+
+.pc-empty {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 14px; padding: 18px 12px;
+  border: 1px dashed var(--border-subtle); border-radius: 10px; background: var(--bg-subtle);
+}
+.pc-empty-text { font-size: 11.5px; color: var(--text-muted); }
+
+.pc-foot {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+  margin-top: 10px; padding: 9px 14px;
+  border-top: 1px solid var(--border-subtle); background: var(--bg-subtle);
+  font-size: 10.5px; color: var(--text-muted);
+}
+.pc-foot b { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-primary); }
+.pc-qc-sum { margin-left: auto; }
+.pc-qc-sum b { color: #dc2626; }
+
+@media (max-width: 900px) { .proc-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>BOM 工序卡片页 · 视觉预览</h1>
+    <p>对应新页面 <b>BomProcessView.vue</b>（路由 <code>/app/master/bom-process</code>）。一屏内按 BOM 卡片看完整工序链路：大类分组、工序号、标准工时、计件工价、QC 点与整卡合计。</p>
+    <span class="tag-note">本文件仅为视觉预览，样式与页面 scoped 样式一致</span>
+  </div>
+
+  <div class="fake-toolbar">
+    <div class="fake-input">搜索 BOM 编码 / 成衣款号</div>
+    <div class="fake-btn primary">查询</div>
+    <div class="fake-btn">重置</div>
+    <div class="fake-btn">返回 BOM 管理</div>
+    <div class="count-tip">共 <b>3</b> 个 BOM</div>
+  </div>
+
+  <div class="proc-grid">
+
+    <!-- 已绑定：8 道工序 -->
+    <article class="proc-card is-bound">
+      <span class="pc-accent"></span>
+      <header class="pc-head">
+        <span class="pc-no mono">BOM00006</span>
+        <span class="ver-tag">v1.0-XL</span>
+        <span class="pc-status is-bound"><i class="pc-dot"></i>已绑定</span>
+      </header>
+      <div class="pc-product">重磅260g纯棉圆领短袖T恤</div>
+      <div class="pc-meta">
+        <span class="mono">MES_NZ_TX_001</span><span class="sep">·</span>
+        <span>红色 / XL</span><span class="sep">·</span><span>成品率 100%</span>
+      </div>
+      <div class="pc-divider"></div>
+
+      <div class="pc-groups">
+        <section class="pc-group">
+          <div class="pc-group-head"><span class="pc-group-name">裁剪</span><span class="pc-group-count">1 道</span></div>
+          <div class="pc-step"><span class="pc-step-seq">10</span><span class="pc-step-name">裁床拉布与主料裁剪</span><span class="pc-step-hour">180s</span><span class="pc-step-price">¥1.20</span><span class="pc-step-qc on">QC</span></div>
+        </section>
+        <section class="pc-group">
+          <div class="pc-group-head"><span class="pc-group-name">缝制</span><span class="pc-group-count">5 道</span></div>
+          <div class="pc-step"><span class="pc-step-seq">20</span><span class="pc-step-name">领口罗纹与主标拼缝</span><span class="pc-step-hour">120s</span><span class="pc-step-price">¥0.80</span><span class="pc-step-qc"></span></div>
+          <div class="pc-step"><span class="pc-step-seq">30</span><span class="pc-step-name">前后片肩缝拼接与压线</span><span class="pc-step-hour">150s</span><span class="pc-step-price">¥0.95</span><span class="pc-step-qc"></span></div>
+          <div class="pc-step"><span class="pc-step-seq">40</span><span class="pc-step-name">袖片缝合与袖口卷边</span><span class="pc-step-hour">200s</span><span class="pc-step-price">¥1.30</span><span class="pc-step-qc"></span></div>
+          <div class="pc-step"><span class="pc-step-seq">50</span><span class="pc-step-name">大身侧缝合体拼缝</span><span class="pc-step-hour">180s</span><span class="pc-step-price">¥1.10</span><span class="pc-step-qc"></span></div>
+          <div class="pc-step"><span class="pc-step-seq">60</span><span class="pc-step-name">下摆双针卷边与锁边</span><span class="pc-step-hour">140s</span><span class="pc-step-price">¥0.90</span><span class="pc-step-qc"></span></div>
+        </section>
+        <section class="pc-group">
+          <div class="pc-group-head"><span class="pc-group-name">包装</span><span class="pc-group-count">2 道</span></div>
+          <div class="pc-step"><span class="pc-step-seq">70</span><span class="pc-step-name">成衣大身立体整烫</span><span class="pc-step-hour">120s</span><span class="pc-step-price">¥0.75</span><span class="pc-step-qc"></span></div>
+          <div class="pc-step"><span class="pc-step-seq">80</span><span class="pc-step-name">线头修剪与终检包装</span><span class="pc-step-hour">160s</span><span class="pc-step-price">¥0.90</span><span class="pc-step-qc on">QC</span></div>
+        </section>
+      </div>
+
+      <footer class="pc-foot">
+        <span><b>8</b> 道工序</span>
+        <span><b>1250</b> 秒</span>
+        <span><b>¥7.90</b></span>
+        <span class="pc-qc-sum">QC <b>2</b></span>
+      </footer>
+    </article>
+
+    <!-- 待核验 -->
+    <article class="proc-card is-review">
+      <span class="pc-accent"></span>
+      <header class="pc-head">
+        <span class="pc-no mono">BOM00005</span>
+        <span class="ver-tag">v1.1-L</span>
+        <span class="pc-status is-review"><i class="pc-dot"></i>待核验</span>
+      </header>
+      <div class="pc-product">320g抓绒连帽卫衣</div>
+      <div class="pc-meta">
+        <span class="mono">MES_NZ_WY_002</span><span class="sep">·</span>
+        <span>藏青 / L</span><span class="sep">·</span><span>成品率 98%</span>
+      </div>
+      <div class="pc-divider"></div>
+
+      <div class="pc-groups">
+        <section class="pc-group">
+          <div class="pc-group-head"><span class="pc-group-name">裁剪</span><span class="pc-group-count">1 道</span></div>
+          <div class="pc-step"><span class="pc-step-seq">10</span><span class="pc-step-name">抓绒面料裁片与配片</span><span class="pc-step-hour">210s</span><span class="pc-step-price">¥1.45</span><span class="pc-step-qc on">QC</span></div>
+        </section>
+        <section class="pc-group">
+          <div class="pc-group-head"><span class="pc-group-name">缝制</span><span class="pc-group-count">4 道</span></div>
+          <div class="pc-step"><span class="pc-step-seq">20</span><span class="pc-step-name">帽片拼接与帽口压线</span><span class="pc-step-hour">240s</span><span class="pc-step-price">¥1.60</span><span class="pc-step-qc"></span></div>
+          <div class="pc-step"><span class="pc-step-seq">30</span><span class="pc-step-name">大身合体与侧缝包边</span><span class="pc-step-hour">260s</span><span class="pc-step-price">¥1.70</span><span class="pc-step-qc"></span></div>
+          <div class="pc-step"><span class="pc-step-seq">40</span><span class="pc-step-name">罗纹袖口与下摆装缝</span><span class="pc-step-hour">220s</span><span class="pc-step-price">¥1.35</span><span class="pc-step-qc"></span></div>
+          <div class="pc-step"><span class="pc-step-seq">50</span><span class="pc-step-name">帽绳穿装与气眼打孔</span><span class="pc-step-hour">120s</span><span class="pc-step-price">¥0.70</span><span class="pc-step-qc"></span></div>
+        </section>
+        <section class="pc-group">
+          <div class="pc-group-head"><span class="pc-group-name">包装</span><span class="pc-group-count">2 道</span></div>
+          <div class="pc-step"><span class="pc-step-seq">60</span><span class="pc-step-name">成衣整烫定型</span><span class="pc-step-hour">140s</span><span class="pc-step-price">¥0.85</span><span class="pc-step-qc"></span></div>
+          <div class="pc-step"><span class="pc-step-seq">70</span><span class="pc-step-name">水洗标缝制与终检</span><span class="pc-step-hour">180s</span><span class="pc-step-price">¥1.00</span><span class="pc-step-qc on">QC</span></div>
+        </section>
+      </div>
+
+      <footer class="pc-foot">
+        <span><b>7</b> 道工序</span>
+        <span><b>1370</b> 秒</span>
+        <span><b>¥8.65</b></span>
+        <span class="pc-qc-sum">QC <b>2</b></span>
+      </footer>
+    </article>
+
+    <!-- 未绑定 -->
+    <article class="proc-card is-unbound">
+      <span class="pc-accent"></span>
+      <header class="pc-head">
+        <span class="pc-no mono">BOM00007</span>
+        <span class="ver-tag">v1.0-M</span>
+        <span class="pc-status is-unbound"><i class="pc-dot"></i>未绑定</span>
+      </header>
+      <div class="pc-product">雪纺长袖翻领衬衫</div>
+      <div class="pc-meta">
+        <span class="mono">MES_NZ_CS_003</span><span class="sep">·</span>
+        <span>米白 / M</span><span class="sep">·</span><span>成品率 97%</span>
+      </div>
+      <div class="pc-divider"></div>
+
+      <div class="pc-empty" style="margin-top: 6px;">
+        <span class="pc-empty-text">尚未绑定工艺路线</span>
+        <span class="fake-btn" style="height: 26px; font-size: 11px; padding: 0 10px;">去绑定</span>
+      </div>
+    </article>
+
+  </div>
+</div>
+</body>
+</html>

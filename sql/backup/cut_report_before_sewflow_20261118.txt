@@ -1,0 +1,2 @@
+﻿id	tenant_id	report_no	report_type	cut_plan_id	cut_plan_no	bed_id	bed_no	team_id	team_name	product_number	product_name	total_qty	source	report_user	report_time	remark	created_time
+3	1001	RPT20261117001	CUTTING	7	CUT20261117002	9	1	1	裁剪一组	SP00003	T恤（红色）	500.00	PC	企业管理员	2026-11-17 15:03:10	NULL	2026-11-17 15:03:09

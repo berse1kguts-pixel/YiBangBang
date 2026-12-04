@@ -1,0 +1,1131 @@
+库存查询表
+更新于2026-11-27 09:44
+复制链接
+基本信息
+用途说明：库存查询表
+请求方式：GET
+请求地址：https://api.kingdee.com/jdy/v2/inv/inv_inventory_ims
+请求参数
+headers参数
+参数名称	参数示例	是否必填	参数说明
+Content-Type	application/json	true	固定传：application/json
+X-Api-ClientID	205022	true	应用id，创建指引
+X-Api-Auth-Version	2.0	true	固定传:2.0
+X-Api-TimeStamp	1655775240000	true	当前时间毫秒时间戳，有效期为5min
+X-Api-SignHeaders	X-Api-TimeStamp,X-Api-Nonce	true	固定传：X-Api-TimeStamp,X-Api-Nonce
+X-Api-Nonce	1655775240000	true	随机正整数
+X-Api-Signature	xxx	true	参考加密规则
+app-token	xxx	true	产品账套级别的token，获取指引
+X-GW-Router-Addr	https://tf.jdy.com	true	IDC域名，获取appKey返回消息体内的domain字段
+params参数
+参数名称	参数类型	是否必填	参数说明
+calc_cost	boolean	false	是否计算成本
+filter_aux_unit_choice	string	false	辅助单位；1：库存单位；2：采购单位；3：销售单位；4：报表辅助单位
+filter_date	string	false	日期，opt_group_inv_query_type为2是要传递；格式：yyyy-MM-dd
+filter_material_category	array	false	商品类别id
+filter_material_id	array	false	商品id
+filter_material_label	array	false	商品标签id
+filter_material_model	string	false	规格型号
+filter_sp_id	array	false	仓位id
+filter_stock_category	array	false	仓库分类id
+filter_stock_id	array	false	仓库id
+opt_group_inv_query_type	string	false	查询类型：1：即时库存；2：指定日期
+page	integer	false	当前页，默认1
+page_size	integer	false	页大小，可选50/100/500/1000，默认100
+show_aux_prop_id	boolean	false	是否显示辅助属性
+show_batch_no_kf_period	boolean	false	是否显示批次和保质期
+show_forbidden	boolean	false	是否显示禁用商品
+show_no_bus	boolean	false	是否显示无发生额商品
+show_sp	boolean	false	是否显示仓位
+show_zero	boolean	false	是否显示零库存
+type	string	false	查询类型，1：汇总计算，2：展示明细，默认2
+请求示例
+curl --location --request  get 'https://api.kingdee.com/jdy/v2/inv/inv_inventory_ims?calc_cost=false&filter_aux_unit_choice=1&filter_date=2022-05-12&filter_material_category=[]&filter_material_id=[]&filter_material_label=[]&filter_material_model=11&filter_sp_id=[]&filter_stock_category=[]&filter_stock_id=[]&opt_group_inv_query_type=1&page=1&page_size=100&show_aux_prop_id=false&show_batch_no_kf_period=false&show_forbidden=false&show_no_bus=false&show_sp=false&show_zero=false&type=1' \
+--header 'Content-Type: application/json' \
+--header 'X-Api-ClientID: 205022' \
+--header 'X-Api-Auth-Version: 2.0' \
+--header 'X-Api-TimeStamp: 1655775240000' \
+--header 'X-Api-Nonce: 1655775240000' \
+--header 'X-Api-SignHeaders: X-Api-TimeStamp,X-Api-Nonce' \
+--header 'X-Api-Signature: xxx' \
+--header 'app-token: xxx' \
+--header 'X-GW-Router-Addr: https://tf.jdy.com' \
+
+响应参数
+参数名称	参数类型	参数说明
+errcode	integer	返回码，成功时为0
+description	string	返回信息，成功时为success，失败时为具体信息
+data	Data	业务返回具体对象
+Data
+
+参数名称	参数类型	参数说明
+count	integer	总计条目
+current_page_size	integer	当前页大小
+page	integer	当前页
+page_size	integer	页大小
+rows	List <Row>	返回数据列表
+sum	Sum	合计
+total_page	integer	总页数
+Sum
+
+参数名称	参数类型	参数说明
+aux_qty	string	辅助即时库存
+cost	string	成本，勾选计算成本时才返回
+material_num	string	商品个数
+purchase_amount	string	采购总金额
+qty	string	即时库存
+retail_amount	string	零售总金额
+trade_amount	string	参考批发总金额
+valid_qty	string	可用库存
+Row
+
+参数名称	参数类型	参数说明
+aux_prop_id	string	辅助属性id
+aux_prop_name	string	辅助属性名称
+aux_qty	number	即时库存(辅助单位)
+aux_unit_id	string	辅助单位id
+aux_unit_name	string	辅助单位名称
+barcode	string	商品条码
+base_unit_id	string	基本单位id
+batch_no	string	批次
+cost	number	成本
+kf_date	string	生产日期
+kf_period	string	保质期
+kf_type	string	保质期类型(保质期类型 1:天,2:月,3:年)
+material_brand_name	string	商品品牌名称
+material_category_name	string	商品类别名称
+material_help_code	string	助记码
+material_id	string	商品id
+material_is_asst_attr	boolean	是否开启辅助属性
+material_is_batch	boolean	是否开启批次
+material_is_kf_period	boolean	是否开启保质期
+material_model	string	规格型号
+material_name	string	商品名称
+material_number	string	商品编码
+material_picture	string	商品图片
+pkg_qty	string	即时库存（整件散包）
+pkg_valid_qty	string	可用库存（整件散包）
+purchase_amount	number	参考采购总金额
+purchase_price	number	参考采购价
+qty	number	即时库存(基本单位)
+retail_amount	number	参考零售总金额
+retail_price	number	参考零售价
+sp_id	string	仓位id
+sp_name	string	仓位名称
+sp_number	string	仓位编码
+stock_id	string	仓库id
+stock_is_allow_freight	boolean	仓库是否开启仓位
+stock_number	string	仓库编码
+stockid_name	string	仓库名称
+trade_amount	number	参考批发总金额
+trade_price	number	参考批发价
+unit_cost	number	单位成本
+valid_aux_qty	number	可用库存（辅助单位）
+valid_date	string	有效日期
+valid_qty	number	可用库存（基本单位）
+响应示例
+{
+	"data":{
+		"count":30,
+		"current_page_size":10,
+		"page":1,
+		"page_size":10,
+		"rows":[
+			{
+				"aux_prop_id":"121",
+				"aux_prop_name":"001",
+				"aux_qty":12,
+				"aux_unit_id":"2",
+				"aux_unit_name":"12",
+				"barcode":"0001",
+				"base_unit_id":"001",
+				"batch_no":"2",
+				"cost":1,
+				"kf_date":"121",
+				"kf_period":"12",
+				"kf_type":"1",
+				"material_brand_name":"121",
+				"material_category_name":"0001",
+				"material_help_code":"1",
+				"material_id":"8440",
+				"material_is_asst_attr":false,
+				"material_is_batch":false,
+				"material_is_kf_period":false,
+				"material_model":"11",
+				"material_name":"8440",
+				"material_number":"8440",
+				"material_picture":"2",
+				"pkg_qty":"11",
+				"pkg_valid_qty":"1",
+				"purchase_amount":12,
+				"purchase_price":2,
+				"qty":1,
+				"retail_amount":1,
+				"retail_price":121,
+				"sp_id":"121",
+				"sp_name":"121",
+				"sp_number":"121",
+				"stock_id":"2",
+				"stock_is_allow_freight":false,
+				"stock_number":"12",
+				"stockid_name":"AA",
+				"trade_amount":1,
+				"trade_price":11,
+				"unit_cost":15,
+				"valid_aux_qty":1,
+				"valid_date":"15",
+				"valid_qty":1
+			}
+		],
+		"sum":{
+			"aux_qty":"10",
+			"cost":"10",
+			"material_num":"3",
+			"purchase_amount":"3",
+			"qty":"10",
+			"retail_amount":"3",
+			"trade_amount":"10",
+			"valid_qty":"3"
+		},
+		"total_page":3
+	},
+	"description":"success",
+	"errcode":0
+}
+
+==================
+库存同步列表
+更新于2024-02-29 21:46
+复制链接
+基本信息
+用途说明：库存查询列表
+请求方式：GET
+请求地址：https://api.kingdee.com/jdy/v2/inv/inv_synchronous
+请求参数
+headers参数
+参数名称	参数示例	是否必填	参数说明
+Content-Type	application/json	true	固定传：application/json
+X-Api-ClientID	205022	true	应用id，创建指引
+X-Api-Auth-Version	2.0	true	固定传:2.0
+X-Api-TimeStamp	1655775240000	true	当前时间毫秒时间戳，有效期为5min
+X-Api-SignHeaders	X-Api-TimeStamp,X-Api-Nonce	true	固定传：X-Api-TimeStamp,X-Api-Nonce
+X-Api-Nonce	1655775240000	true	随机正整数
+X-Api-Signature	xxx	true	参考加密规则
+app-token	xxx	true	产品账套级别的token，获取指引
+X-GW-Router-Addr	https://tf.jdy.com	true	IDC域名，获取appKey返回消息体内的domain字段
+params参数
+参数名称	参数类型	是否必填	参数说明
+ids	array	false	库存id集合(即订阅库存消息后,库存变动时所推送的id),最大不能超过100条
+请求示例
+curl --location --request  get 'https://api.kingdee.com/jdy/v2/inv/inv_synchronous?ids=[],d=true' \
+--header 'Content-Type: application/json' \
+--header 'X-Api-ClientID: 205022' \
+--header 'X-Api-Auth-Version: 2.0' \
+--header 'X-Api-TimeStamp: 1655775240000' \
+--header 'X-Api-Nonce: 1655775240000' \
+--header 'X-Api-SignHeaders: X-Api-TimeStamp,X-Api-Nonce' \
+--header 'X-Api-Signature: xxx' \
+--header 'app-token: xxx' \
+--header 'X-GW-Router-Addr: https://tf.jdy.com' \
+
+响应参数
+参数名称	参数类型	参数说明
+errcode	integer	返回码，成功时为0
+description	string	返回信息，成功时为success，失败时为具体信息
+data	Data	业务返回具体对象
+Data
+
+参数名称	参数类型	参数说明
+rows	List <Row>	数据行
+Row
+
+参数名称	参数类型	参数说明
+aux_prop_id	string	辅助属性ID
+aux_prop_name	string	辅助属性名称
+aux_qty	number	数量（辅助）
+auxprop_number	string	辅助属性编码
+batch_no	string	批次号
+exp_valid_aux_qty	number	预计可用量（辅助）
+exp_valid_qty	number	预计可用量
+id	string	库存id
+kf_date	string	生产日期
+kf_period	number	保质期
+kf_type	string	保质期类型(保质期类型 1:天,2:月,3:年)
+material_id	string	商品id
+material_name	string	商品名称
+material_number	string	商品编码
+other_pre_in_aux_qty	number	其他待入量（辅助）
+other_pre_in_qty	number	其他待入量
+other_pre_out_aux_qty	number	其他待入量（辅助）
+other_pre_out_qty	number	其他待出量
+pur_pre_in_qty	number	采购待入量
+pur_prein_aux_qty	number	采购待入量（辅助）
+pur_transit_aux_qty	number	采购在途量（辅助）
+pur_transit_qty	number	采购在途量
+qty	number	数量（基本）
+sal_lock_aux_qty	number	销售锁定量（辅助）
+sal_lock_qty	number	销售锁定量
+sal_occupy_aux_qty	number	销售占用量（辅助）
+sal_occupy_qty	number	销售占用量
+sal_pre_out_aux_qty	number	销售待出量（辅助）
+sal_pre_out_qty	number	销售待出量
+sp_id	string	仓位id
+sp_name	string	仓位名称
+sp_number	string	仓位编码
+stock_id	string	仓库id
+stock_name	string	仓库名称
+stock_number	string	仓库编码
+tf_pre_out_aux_qty	number	调拨待出量（辅助）
+tf_pre_out_qty	number	调拨待出量
+tf_transit_aux_qty	number	调拨在途量(辅助)
+tf_transit_qty	number	调拨在途量
+valid_aux_qty	number	可用量（辅助）
+valid_date	string	有效日期
+响应示例
+{
+	"data":{
+		"rows":[
+			{
+				"aux_prop_id":"0001",
+				"aux_prop_name":"辅助属性1",
+				"aux_qty":1,
+				"auxprop_number":"0001",
+				"batch_no":"001",
+				"exp_valid_aux_qty":1,
+				"exp_valid_qty":1,
+				"id":"2",
+				"kf_date":"2",
+				"kf_period":12,
+				"kf_type":"1",
+				"material_id":"8440",
+				"material_name":"8440",
+				"material_number":"8440",
+				"other_pre_in_aux_qty":1,
+				"other_pre_in_qty":11,
+				"other_pre_out_aux_qty":1,
+				"other_pre_out_qty":1,
+				"pur_pre_in_qty":1,
+				"pur_prein_aux_qty":1,
+				"pur_transit_aux_qty":1,
+				"pur_transit_qty":1,
+				"qty":1,
+				"sal_lock_aux_qty":11,
+				"sal_lock_qty":1,
+				"sal_occupy_aux_qty":1,
+				"sal_occupy_qty":11,
+				"sal_pre_out_aux_qty":1,
+				"sal_pre_out_qty":1,
+				"sp_id":"121",
+				"sp_name":"121",
+				"sp_number":"121",
+				"stock_id":"1",
+				"stock_name":"1",
+				"stock_number":"1",
+				"tf_pre_out_aux_qty":11,
+				"tf_pre_out_qty":11,
+				"tf_transit_aux_qty":1,
+				"tf_transit_qty":1,
+				"valid_aux_qty":1,
+				"valid_date":"15"
+			}
+		]
+	},
+	"description":"success",
+	"errcode":0
+}
+
+===================================
+商品收发明细表列表
+更新于2026-11-06 09:04
+复制链接
+基本信息
+用途说明：商品收发明细表列表
+请求方式：GET
+请求地址：https://api.kingdee.com/jdy/v2/scm/inv_detail
+请求参数
+headers参数
+参数名称	参数示例	是否必填	参数说明
+Content-Type	application/json	true	固定传：application/json
+X-Api-ClientID	205022	true	应用id，创建指引
+X-Api-Auth-Version	2.0	true	固定传:2.0
+X-Api-TimeStamp	1655775240000	true	当前时间毫秒时间戳，有效期为5min
+X-Api-SignHeaders	X-Api-TimeStamp,X-Api-Nonce	true	固定传：X-Api-TimeStamp,X-Api-Nonce
+X-Api-Nonce	1655775240000	true	随机正整数
+X-Api-Signature	xxx	true	参考加密规则
+app-token	xxx	true	产品账套级别的token，获取指引
+X-GW-Router-Addr	https://tf.jdy.com	true	IDC域名，获取appKey返回消息体内的domain字段
+params参数
+参数名称	参数类型	是否必填	参数说明
+end_date	string	false	结束时间；格式：yyyy-MM-dd
+filter_audit_status	string	false	调价单状态审核状态,C为审核，B为未审核，D为作废中
+filter_batch_no	string	false	批次
+filter_bill_type_id	array	false	单据类型, 详见单据类型表格；格式：[“bd_material”,“bd_department”]
+filter_dept_id	array	false	部门id；格式：[,]
+filter_material_category	array	false	商品类别id；格式：[,]
+filter_material_id	array	false	商品id；格式：[,]
+filter_sp_id	array	false	仓位id；格式：[,]
+filter_stock_category	array	false	仓库分类id；格式：[,]
+filter_stock_id	array	false	仓库id；格式：[,]
+page	integer	false	第几页，默认1
+page_size	integer	false	页大小，可选50/100,默认100
+start_date	string	false	开始时间；格式：yyyy-MM-dd
+请求示例
+curl --location --request  get 'https://api.kingdee.com/jdy/v2/scm/inv_detail?end_date=2021-04-17&filter_audit_status=C&filter_batch_no=1057992072985868292&filter_bill_type_id=[bd_material,bd_department]&filter_dept_id=[11,22]&filter_material_category=[11,22]&filter_material_id=[1057992072985868292]&filter_sp_id=[11,22]&filter_stock_category=[11,22]&filter_stock_id=[11,22]&page=2&page_size=50&start_date=2021-04-16' \
+--header 'Content-Type: application/json' \
+--header 'X-Api-ClientID: 205022' \
+--header 'X-Api-Auth-Version: 2.0' \
+--header 'X-Api-TimeStamp: 1655775240000' \
+--header 'X-Api-Nonce: 1655775240000' \
+--header 'X-Api-SignHeaders: X-Api-TimeStamp,X-Api-Nonce' \
+--header 'X-Api-Signature: xxx' \
+--header 'app-token: xxx' \
+--header 'X-GW-Router-Addr: https://tf.jdy.com' \
+
+响应参数
+参数名称	参数类型	参数说明
+errcode	integer	返回码，成功时为0
+description	string	返回信息，成功时为success，失败时为具体信息
+data	Data	业务返回具体对象
+Data
+
+参数名称	参数类型	参数说明
+count	integer	总计条目
+current_page_size	integer	当前页大小
+page	integer	当前页
+page_size	integer	页大小
+rows	List <Row>	返回数据列表
+total_page	integer	总页数
+Row
+
+参数名称	参数类型	参数说明
+aux_id1	string	辅助属性1id
+aux_id2	string	辅助属性2id
+aux_id3	string	辅助属性3id
+aux_id4	string	辅助属性4id
+aux_id5	string	辅助属性5id
+aux_name1	string	辅助属性1名称
+aux_name2	string	辅助属性2名称
+aux_name3	string	辅助属性3名称
+aux_name4	string	辅助属性4名称
+aux_name5	string	辅助属性5名称
+aux_number1	string	辅助属性1编码
+aux_number2	string	辅助属性2编码
+aux_number3	string	辅助属性3编码
+aux_number4	string	辅助属性4编码
+aux_number5	string	辅助属性5编码
+aux_prop_id	string	辅助属性id
+aux_prop_name	string	辅助属性名称
+aux_prop_number	string	辅助属性编码
+batch_no	string	批次
+bill_date	string	单据日期
+bill_no	string	单据编号
+bill_status	string	审核状态
+in_aux_qty	string	入库辅助数量
+in_base_qty	string	入库基本单位数量
+in_common_unit_cost	string	入库单位成本
+in_cost	string	入库成本
+in_qty	string	入库数量
+in_unit_cost	string	入库基本单位成本
+kf_date	string	生产日期
+kf_period	string	保质期
+kf_type	string	保质单位
+material_brand_number	string	序列号
+material_id	string	商品id
+material_name	string	商品名称
+material_number	string	商品编码
+out_aux_qty	string	出库辅助数量
+out_base_qty	string	出库基本单位数量
+out_common_unit_cost	string	出库单位成本
+out_cost	string	出库成本
+out_qty	string	出库数量
+out_unit_cost	string	出库基本单位成本
+remain_base_qty	string	期末库存基本单位数量
+remain_cost	string	期末库存成本
+remain_package	string	期末库存整件散包
+remain_unit_cost	string	期末库存基本单位成本
+sp_id	string	仓位id
+sp_name	string	仓位名称
+sp_number	string	仓位编码
+stock_id	string	仓库id
+stock_name	string	仓库名称
+stock_number	string	仓库number
+trans_type	string	业务类型
+unit_id	string	单位id
+unit_name	string	单位名称
+unit_number	string	单位编码
+valid_date	string	到期日，有效日期
+响应示例
+{
+	"data":{
+		"count":30,
+		"current_page_size":10,
+		"page":1,
+		"page_size":10,
+		"rows":[
+			{
+				"aux_id1":"1",
+				"aux_id2":"2",
+				"aux_id3":"3",
+				"aux_id4":"4",
+				"aux_id5":"5",
+				"aux_name1":"辅助属性1",
+				"aux_name2":"辅助属性2",
+				"aux_name3":"辅助属性3",
+				"aux_name4":"辅助属性4",
+				"aux_name5":"辅助属性5",
+				"aux_number1":"001",
+				"aux_number2":"002",
+				"aux_number3":"003",
+				"aux_number4":"004",
+				"aux_number5":"005",
+				"aux_prop_id":"1057961947984585728",
+				"aux_prop_name":"辅助属性A",
+				"aux_prop_number":"001",
+				"batch_no":"2202-08-08",
+				"bill_date":"2024-01-01",
+				"bill_no":"001",
+				"bill_status":"C",
+				"in_aux_qty":"50",
+				"in_base_qty":"50",
+				"in_common_unit_cost":"50",
+				"in_cost":"50",
+				"in_qty":"50",
+				"in_unit_cost":"50",
+				"kf_date":"2022-08-08",
+				"kf_period":"180",
+				"kf_type":"1",
+				"material_brand_number":"1057961947984585728",
+				"material_id":"1057961947984585728",
+				"material_name":"商品A",
+				"material_number":"SP0001",
+				"out_aux_qty":"50",
+				"out_base_qty":"50",
+				"out_common_unit_cost":"50",
+				"out_cost":"50",
+				"out_qty":"50",
+				"out_unit_cost":"50",
+				"remain_base_qty":"50",
+				"remain_cost":"50",
+				"remain_package":"50",
+				"remain_unit_cost":"50",
+				"sp_id":"xxx",
+				"sp_name":"仓位A",
+				"sp_number":"001",
+				"stock_id":"1",
+				"stock_name":"仓库A",
+				"stock_number":"001",
+				"trans_type":"xxx",
+				"unit_id":"1",
+				"unit_name":"单位A",
+				"unit_number":"001",
+				"valid_date":"2022-08-08"
+			}
+		],
+		"total_page":3
+	},
+	"description":"success",
+	"errcode":0
+}
+===================================
+商品仓库库存查询
+更新于2026-11-06 09:04
+复制链接
+基本信息
+用途说明：商品仓库库存查询
+请求方式：GET
+请求地址：https://api.kingdee.com/jdy/v2/scm/inventory_stock
+请求参数
+headers参数
+参数名称	参数示例	是否必填	参数说明
+Content-Type	application/json	true	固定传：application/json
+X-Api-ClientID	205022	true	应用id，创建指引
+X-Api-Auth-Version	2.0	true	固定传:2.0
+X-Api-TimeStamp	1655775240000	true	当前时间毫秒时间戳，有效期为5min
+X-Api-SignHeaders	X-Api-TimeStamp,X-Api-Nonce	true	固定传：X-Api-TimeStamp,X-Api-Nonce
+X-Api-Nonce	1655775240000	true	随机正整数
+X-Api-Signature	xxx	true	参考加密规则
+app-token	xxx	true	产品账套级别的token，获取指引
+X-GW-Router-Addr	https://tf.jdy.com	true	IDC域名，获取appKey返回消息体内的domain字段
+params参数
+参数名称	参数类型	是否必填	参数说明
+aux_prop_id	string	false	商品辅助属性ID
+is_show_stock_position	string	false	是否显示仓位，默认：false
+is_show_zero_im_qty	string	false	是否显示零库存，默认：false
+material_id	string	false	商品ID
+请求示例
+curl --location --request  get 'https://api.kingdee.com/jdy/v2/scm/inventory_stock?aux_prop_id=1&is_show_stock_position=false&is_show_zero_im_qty=false&material_id=707056165233640448' \
+--header 'Content-Type: application/json' \
+--header 'X-Api-ClientID: 205022' \
+--header 'X-Api-Auth-Version: 2.0' \
+--header 'X-Api-TimeStamp: 1655775240000' \
+--header 'X-Api-Nonce: 1655775240000' \
+--header 'X-Api-SignHeaders: X-Api-TimeStamp,X-Api-Nonce' \
+--header 'X-Api-Signature: xxx' \
+--header 'app-token: xxx' \
+--header 'X-GW-Router-Addr: https://tf.jdy.com' \
+
+响应参数
+参数名称	参数类型	参数说明
+errcode	integer	返回码，成功时为0
+description	string	返回信息，成功时为success，失败时为具体信息
+data	Data	业务返回具体对象
+Data
+
+参数名称	参数类型	参数说明
+rows	List <MaterialStockRow>	数据行
+MaterialStockRow
+
+参数名称	参数类型	参数说明
+inv_base_unit	string	基本单位名称
+inv_im_qty	string	即时库存数量
+inv_qty	string	可用库存数量
+inv_stock	string	仓库名称
+inv_stock_id	string	仓库id
+inv_stock_position	string	仓位名称
+响应示例
+{
+	"data":{
+		"rows":[
+			{
+				"inv_base_unit":"包",
+				"inv_im_qty":"-5",
+				"inv_qty":"-5",
+				"inv_stock":"人人乐",
+				"inv_stock_id":"123",
+				"inv_stock_position":"仓位A"
+			}
+		]
+	},
+	"description":"success",
+	"errcode":0
+}
+============================================
+商品库存列表
+更新于2025-03-06 21:16
+复制链接
+基本信息
+用途说明：商品库存列表
+请求方式：GET
+请求地址：https://api.kingdee.com/jdy/v2/scm/inventory
+请求参数
+headers参数
+参数名称	参数示例	是否必填	参数说明
+Content-Type	application/json	true	固定传：application/json
+X-Api-ClientID	205022	true	应用id，创建指引
+X-Api-Auth-Version	2.0	true	固定传:2.0
+X-Api-TimeStamp	1655775240000	true	当前时间毫秒时间戳，有效期为5min
+X-Api-SignHeaders	X-Api-TimeStamp,X-Api-Nonce	true	固定传：X-Api-TimeStamp,X-Api-Nonce
+X-Api-Nonce	1655775240000	true	随机正整数
+X-Api-Signature	xxx	true	参考加密规则
+app-token	xxx	true	产品账套级别的token，获取指引
+X-GW-Router-Addr	https://tf.jdy.com	true	IDC域名，获取appKey返回消息体内的domain字段
+params参数
+参数名称	参数类型	是否必填	参数说明
+aux_prop_ids	array	false	商品辅助属性ID集合
+aux_prop_numbers	array	false	商品辅助属性number集合
+include_batch_kf_period	string	false	是否包含批次、保质期；true-是，false-否
+include_package	string	false	启用整件散包合计,商品ID集合只能有一个
+material_ids	array	false	商品ID集合，需要返回整件散包需要传入
+material_numbers	array	false	商品number集合，需要返回整件散包需要传入
+modify_end_time	string	false	修改时间-结束时间的时间戳(毫秒)
+modify_start_time	string	false	修改时间-开始时间的时间戳(毫秒)
+page	integer	false	当前页，默认1
+page_size	integer	false	每页显示条数默认10
+point_date	string	false	是否按指定日期查库存，传入正确的日期即为按指定日期查，如：2020-08-20
+sp_ids	array	false	仓位ID集合
+sp_numbers	array	false	仓位number集合
+stock_ids	array	false	仓库ID集合
+stock_numbers	array	false	仓库number集合
+请求示例
+curl --location --request  get 'https://api.kingdee.com/jdy/v2/scm/inventory?aux_prop_ids=[]&aux_prop_numbers=[]&include_batch_kf_period=false&include_package=false&material_ids=[]&material_numbers=[]&modify_end_time=1234567890123&modify_start_time=1234567890123&page=1&page_size=100&point_date=2020-08-20&sp_ids=[]&sp_numbers=[]&stock_ids=[]&stock_numbers=[]' \
+--header 'Content-Type: application/json' \
+--header 'X-Api-ClientID: 205022' \
+--header 'X-Api-Auth-Version: 2.0' \
+--header 'X-Api-TimeStamp: 1655775240000' \
+--header 'X-Api-Nonce: 1655775240000' \
+--header 'X-Api-SignHeaders: X-Api-TimeStamp,X-Api-Nonce' \
+--header 'X-Api-Signature: xxx' \
+--header 'app-token: xxx' \
+--header 'X-GW-Router-Addr: https://tf.jdy.com' \
+
+响应参数
+参数名称	参数类型	参数说明
+errcode	integer	返回码，成功时为0
+description	string	返回信息，成功时为success，失败时为具体信息
+data	Data	业务返回具体对象
+Data
+
+参数名称	参数类型	参数说明
+count	integer	总计条目
+current_page_size	integer	当前页大小
+page	integer	当前页
+page_size	integer	页大小
+rows	List <Row>	返回数据列表
+total_page	integer	总页数
+Row
+
+参数名称	参数类型	参数说明
+aux_prop_id	string	辅助属性ID
+aux_prop_name	string	辅助属性名称
+aux_prop_number	string	辅助属性编码
+aux_qty	number	辅助基本单位库存数量（只有浮动多单位商品才会返回）
+batch_no	string	批次号
+kf_date	string	生产日期
+kf_period	integer	保质期
+kf_type	string	保质期单位（1：天，2：月，3：年）
+material_id	string	商品id
+material_model	string	商品规格
+material_name	string	商品名称
+material_number	string	商品编码
+qty	string	即时库存数量（基本单位）
+qty_package	string	即时库存整件散包合计
+sp_id	string	仓位id
+sp_name	string	仓位名称
+sp_number	string	仓位编码
+stock_id	string	仓库id
+stock_id_is_allow_freight	boolean	仓库启用仓位管理
+stock_name	string	仓库名称
+stock_number	string	仓库编码
+valid_aux_qty	string	辅助基本单位库存可用量（只有浮动多单位商品才会返回）
+valid_date	string	到期日
+valid_qty	string	即时库存可用量
+valid_qty_package	string	即时库存可用量整件散包合计
+响应示例
+{
+	"data":{
+		"count":30,
+		"current_page_size":10,
+		"page":1,
+		"page_size":10,
+		"rows":[
+			{
+				"aux_prop_id":"0",
+				"aux_prop_name":"辅助属性A",
+				"aux_prop_number":"1",
+				"aux_qty":50,
+				"batch_no":"00526",
+				"kf_date":"2022-08-01",
+				"kf_period":180,
+				"kf_type":"1",
+				"material_id":"1118810204100649984",
+				"material_model":"1",
+				"material_name":"123",
+				"material_number":"SP00001",
+				"qty":"5.0000000000",
+				"qty_package":"1",
+				"sp_id":"0",
+				"sp_name":"仓位A",
+				"sp_number":"001",
+				"stock_id":"1118809236600545280",
+				"stock_id_is_allow_freight":false,
+				"stock_name":"fdsaf",
+				"stock_number":"CK00001",
+				"valid_aux_qty":"4.0000000000",
+				"valid_date":"180",
+				"valid_qty":"4.0000000000",
+				"valid_qty_package":"1"
+			}
+		],
+		"total_page":3
+	},
+	"description":"success",
+	"errcode":0
+}
+
+====================================
+库存占用释放
+更新于2025-07-31 21:36
+复制链接
+基本信息
+用途说明：库存占用释放
+请求方式：POST
+请求地址：https://api.kingdee.com/jdy/v2/scm/inv_release_occupy
+请求参数
+headers参数
+参数名称	参数示例	是否必填	参数说明
+Content-Type	application/json	true	固定传：application/json
+X-Api-ClientID	205022	true	应用id，创建指引
+X-Api-Auth-Version	2.0	true	固定传:2.0
+X-Api-TimeStamp	1655775240000	true	当前时间毫秒时间戳，有效期为5min
+X-Api-SignHeaders	X-Api-TimeStamp,X-Api-Nonce	true	固定传：X-Api-TimeStamp,X-Api-Nonce
+X-Api-Nonce	1655775240000	true	随机正整数
+X-Api-Signature	xxx	true	参考加密规则
+app-token	xxx	true	产品账套级别的token，获取指引
+X-GW-Router-Addr	https://tf.jdy.com	true	IDC域名，获取appKey返回消息体内的domain字段
+body参数
+参数名称	参数类型	是否必填	参数说明
+bill_date	string	true	单据日期
+bill_no	string	true	单据编号
+material_entity	List <MaterialEntity>	true	分录
+src_bill_type_id	string	true	单据类型；参照《系统设置》-《基础资料及业务单据类型》；扩展开发单据（即二开单据）：isv_bill：isv_bill
+src_inter_id	string	true	源单单据id，值和库存占用接口中的单据id相同
+is_re_calc_qty	string	false	是否重算基本单位数量与默认浮动单位数量
+src_bill_resource	string	false	单据来源（第三方：ISV）
+MaterialEntity
+
+参数名称	参数类型	是否必填	参数说明
+base_qty	string	true	基本数量
+base_unit	string	true	基本单位id
+def_float_qty	string	true	浮动基本单位数量（传0，后台计算）
+material_id	string	true	商品id
+material_name	string	true	商品名称
+material_number	string	true	商品编码
+qty	string	true	数量
+src_entry_id	string	true	源单分录id，值和库存占用接口的分录id相同
+stock_id	string	true	仓库id
+stock_name	string	true	仓库名称
+unit	string	true	单位id
+aux_prop_id	string	false	辅助属性ID
+aux_prop_name	string	false	辅助属性名称
+aux_qty	string	false	辅助数量（多单位必传）
+aux_unit_id	string	false	辅助单位id（多单位必传）
+batch_no	string	false	批次号 (批次商品必填)
+kf_date	string	false	生产日期
+kf_period	string	false	保质期天数
+kf_type	string	false	保质期类型，1：天，2：月，3：年
+sn_list	string	false	序列号（序列号商品必传，多个序列号使用英文分号（
+sn_list_id	string	false	序列号流转ID（序列号商品必传）
+sp_id	string	false	仓位id
+space_name	string	false	仓位名称
+valid_date	string	false	有效日期
+请求示例
+curl --location --request  post 'https://api.kingdee.com/jdy/v2/scm/inv_release_occupy' \
+--header 'Content-Type: application/json' \
+--header 'X-Api-ClientID: 205022' \
+--header 'X-Api-Auth-Version: 2.0' \
+--header 'X-Api-TimeStamp: 1655775240000' \
+--header 'X-Api-Nonce: 1655775240000' \
+--header 'X-Api-SignHeaders: X-Api-TimeStamp,X-Api-Nonce' \
+--header 'X-Api-Signature: xxx' \
+--header 'app-token: xxx' \
+--header 'X-GW-Router-Addr: https://tf.jdy.com' \
+--data-row '
+{
+	"bill_date":"2020-08-10 00:00:00",
+	"bill_no":"XF000202008050004.a",
+	"is_re_calc_qty":"true",
+	"material_entity":[
+		{
+			"aux_prop_id":"0",
+			"aux_prop_name":"辅助属性A",
+			"aux_qty":"50",
+			"aux_unit_id":"50",
+			"base_qty":"1",
+			"base_unit":"95048862702712799980",
+			"batch_no":"2222",
+			"def_float_qty":"0",
+			"kf_date":"2022-08-08",
+			"kf_period":"180",
+			"kf_type":"3",
+			"material_id":"950505500796002304",
+			"material_name":"表头仓库商品",
+			"material_number":"SP00009",
+			"qty":"1",
+			"sn_list":"）分隔）",
+			"sn_list_id":"50",
+			"sp_id":"1",
+			"space_name":"aaa",
+			"src_entry_id":"951372803272134656",
+			"stock_id":"150505500796002302",
+			"stock_name":"test",
+			"unit":"95048862702712799988",
+			"valid_date":"2022-08-08"
+		}
+	],
+	"src_bill_resource":"LS",
+	"src_bill_type_id":"store_billl",
+	"src_inter_id":"951372470512833536"
+}'
+响应参数
+参数名称	参数类型	参数说明
+errcode	integer	返回码，成功时为0
+description	string	返回信息，成功时为success，失败时为具体信息
+data	Data	业务返回具体对象
+Data
+
+参数名称	参数类型	参数说明
+string
+响应示例
+{
+	"data":{},
+	"description":"success",
+	"errcode":0
+}
+
+============================================
+
+库存占用
+更新于2026-11-06 09:04
+复制链接
+基本信息
+用途说明：库存占用
+请求方式：POST
+请求地址：https://api.kingdee.com/jdy/v2/scm/inv_occupy
+请求参数
+headers参数
+参数名称	参数示例	是否必填	参数说明
+Content-Type	application/json	true	固定传：application/json
+X-Api-ClientID	205022	true	应用id，创建指引
+X-Api-Auth-Version	2.0	true	固定传:2.0
+X-Api-TimeStamp	1655775240000	true	当前时间毫秒时间戳，有效期为5min
+X-Api-SignHeaders	X-Api-TimeStamp,X-Api-Nonce	true	固定传：X-Api-TimeStamp,X-Api-Nonce
+X-Api-Nonce	1655775240000	true	随机正整数
+X-Api-Signature	xxx	true	参考加密规则
+app-token	xxx	true	产品账套级别的token，获取指引
+X-GW-Router-Addr	https://tf.jdy.com	true	IDC域名，获取appKey返回消息体内的domain字段
+body参数
+参数名称	参数类型	是否必填	参数说明
+bill_id	string	true	单据id
+bill_type_id	string	true	单据类型；第三方单据传：isv_bill
+material_entity	List <MaterialEntity>	true	分录
+bill_date	string	false	单据日期
+bill_no	string	false	单据编号
+customer_id	string	false	客户id，表头级参数，占用后写入预留单表头客户
+is_re_calc_qty	string	false	是否重算基本单位数量与默认浮动单位数量
+MaterialEntity
+
+参数名称	参数类型	是否必填	参数说明
+base_unit	string	true	基本单位
+bill_entry_id	string	true	分录id
+material_id	string	true	商品id
+material_name	string	true	商品名称
+material_number	string	true	商品编码
+qty	string	true	数量
+stock_id	string	true	仓库id
+stock_name	string	true	仓库名称
+unit	string	true	单位id
+aux_prop_id	string	false	辅助属性id(辅助属性商品必填）
+aux_prop_name	string	false	辅助属性名称
+aux_qty	string	false	辅助数量（多单位必传）
+aux_unit_id	string	false	辅助单位id（多单位必传）
+base_qty	string	false	基本数量
+batch_no	string	false	批次号 (批次商品必填)
+def_float_qty	string	false	（如果isReCalcQty为false，此字段必传）
+kf_date	string	false	生产日期
+kf_period	string	false	保质期天数
+kf_type	string	false	保质期类型，1：天，2：月，3：年
+sn_list	string	false	序列号（序列号商品必传，多个序列号使用英文分号分隔）
+sn_list_id	string	false	序列号流转ID（序列号商品必传）
+sp_id	string	false	仓位id
+space_name	string	false	仓位名称
+valid_date	string	false	有效日期
+请求示例
+curl --location --request  post 'https://api.kingdee.com/jdy/v2/scm/inv_occupy' \
+--header 'Content-Type: application/json' \
+--header 'X-Api-ClientID: 205022' \
+--header 'X-Api-Auth-Version: 2.0' \
+--header 'X-Api-TimeStamp: 1655775240000' \
+--header 'X-Api-Nonce: 1655775240000' \
+--header 'X-Api-SignHeaders: X-Api-TimeStamp,X-Api-Nonce' \
+--header 'X-Api-Signature: xxx' \
+--header 'app-token: xxx' \
+--header 'X-GW-Router-Addr: https://tf.jdy.com' \
+--data-row '
+{
+	"bill_date":"2020-08-10 00:00:00",
+	"bill_id":"951372470512833536",
+	"bill_no":"XF000202008050004.a",
+	"bill_type_id":"store_billl",
+	"customer_id":"2459647443449751552",
+	"is_re_calc_qty":"true",
+	"material_entity":[
+		{
+			"aux_prop_id":"001",
+			"aux_prop_name":"名称",
+			"aux_qty":"50",
+			"aux_unit_id":"1",
+			"base_qty":"1",
+			"base_unit":"95048862702712799980",
+			"batch_no":"2022-05-01",
+			"bill_entry_id":"951372803272134656",
+			"def_float_qty":"1",
+			"kf_date":"2022-05-01",
+			"kf_period":"180",
+			"kf_type":"1",
+			"material_id":"950505500796002304",
+			"material_name":"表头仓库商品",
+			"material_number":"SP00009",
+			"qty":"1",
+			"sn_list":"20",
+			"sn_list_id":"2",
+			"sp_id":"1",
+			"space_name":"名称",
+			"stock_id":"150505500796002302",
+			"stock_name":"test",
+			"unit":"95048862702712799988",
+			"valid_date":"2022-05-01"
+		}
+	]
+}'
+响应参数
+参数名称	参数类型	参数说明
+errcode	integer	返回码，成功时为0
+description	string	返回信息，成功时为success，失败时为具体信息
+data	Data	业务返回具体对象
+Data
+
+参数名称	参数类型	参数说明
+ids	List <string>	单据id数组对象
+ret_ids	List <string>	id
+响应示例
+{
+	"data":{
+		"ids":[
+			"1"
+		],
+		"ret_ids":[
+			"1"
+		]
+	},
+	"description":"success",
+	"errcode":0
+}
+
+
+
+========================================
+
+批次保质期及库存列表
+更新于2023-07-25 17:49
+复制链接
+基本信息
+用途说明：批次保质期及库存列表
+请求方式：GET
+请求地址：https://api.kingdee.com/jdy/v2/scm/batch_kfperiod_inventory
+请求参数
+headers参数
+参数名称	参数示例	是否必填	参数说明
+Content-Type	application/json	true	固定传：application/json
+X-Api-ClientID	205022	true	应用id，创建指引
+X-Api-Auth-Version	2.0	true	固定传:2.0
+X-Api-TimeStamp	1655775240000	true	当前时间毫秒时间戳，有效期为5min
+X-Api-SignHeaders	X-Api-TimeStamp,X-Api-Nonce	true	固定传：X-Api-TimeStamp,X-Api-Nonce
+X-Api-Nonce	1655775240000	true	随机正整数
+X-Api-Signature	xxx	true	参考加密规则
+app-token	xxx	true	产品账套级别的token，获取指引
+X-GW-Router-Addr	https://tf.jdy.com	true	IDC域名，获取appKey返回消息体内的domain字段
+params参数
+参数名称	参数类型	是否必填	参数说明
+aux_prop_ids	string	false	商品辅助属性ID集合，多个ID用英文逗号隔开
+create_end_time	string	false	创建时间-结束时间的时间戳(毫秒)
+create_start_time	string	false	创建时间-开始时间的时间戳(毫秒)
+material_ids	string	false	商品ID集合，多个ID用英文逗号隔开
+modify_end_time	string	false	修改时间-结束时间的时间戳(毫秒)
+modify_start_time	string	false	修改时间-开始时间的时间戳(毫秒)
+page	string	false	当前页，默认1
+page_size	string	false	每页显示条数默认10
+sp_ids	string	false	仓位ID集合，多个ID用英文逗号隔开
+stock_ids	string	false	仓库ID集合，多个ID用英文逗号隔开
+请求示例
+curl --location --request  get 'https://api.kingdee.com/jdy/v2/scm/batch_kfperiod_inventory?aux_prop_ids=11,22,33&create_end_time=1234567890123&create_start_time=1234567890123&material_ids=11,22,33&modify_end_time=1234567890123&modify_start_time=1234567890123&page=1&page_size=100&sp_ids=11,22,33&stock_ids=11,22,33' \
+--header 'Content-Type: application/json' \
+--header 'X-Api-ClientID: 205022' \
+--header 'X-Api-Auth-Version: 2.0' \
+--header 'X-Api-TimeStamp: 1655775240000' \
+--header 'X-Api-Nonce: 1655775240000' \
+--header 'X-Api-SignHeaders: X-Api-TimeStamp,X-Api-Nonce' \
+--header 'X-Api-Signature: xxx' \
+--header 'app-token: xxx' \
+--header 'X-GW-Router-Addr: https://tf.jdy.com' \
+
+响应参数
+参数名称	参数类型	参数说明
+errcode	integer	返回码，成功时为0
+description	string	返回信息，成功时为success，失败时为具体信息
+data	Data	业务返回具体对象
+Data
+
+参数名称	参数类型	参数说明
+count	integer	总计条目
+current_page_size	integer	当前页大小
+page	integer	当前页
+page_size	integer	页大小
+rows	List <Row>	返回数据列表
+total_page	integer	总页数
+Row
+
+参数名称	参数类型	参数说明
+aux_prop_entry	AuxPropEntry	辅助属性
+aux_qty	string	辅助基本单位库存数量
+batch_no	string	批次号
+id	string	ID
+kf_date	string	生产日期
+kf_period	integer	保质期时长
+kf_type	string	保质期单位，1：天，2：月，3：年
+material_entry	MaterIalEntry	商品
+qty	string	即时库存数量（基本单位）
+sp_entry	SpEntry	仓位
+stock_entry	StockEntry	仓库
+valid_aux_qty	string	辅助基本单位库存可用量
+valid_date	string	到期日
+valid_qty	string	即时库存可用量
+StockEntry
+
+参数名称	参数类型	参数说明
+id	string	仓库id
+name	string	仓库名称
+number	string	仓库编码
+SpEntry
+
+参数名称	参数类型	参数说明
+id	string	仓位Id
+name	string	仓位名称
+number	string	仓位编码
+MaterIalEntry
+
+参数名称	参数类型	参数说明
+id	string	商品id
+name	string	商品名称
+number	string	商品编码
+AuxPropEntry
+
+参数名称	参数类型	参数说明
+id	string	辅助属性id
+name	string	辅助属性名称
+number	string	辅助属性编码
+响应示例
+{
+	"data":{
+		"count":30,
+		"current_page_size":10,
+		"page":1,
+		"page_size":10,
+		"rows":[
+			{
+				"aux_prop_entry":{
+					"id":"758026143428302848",
+					"name":"XL",
+					"number":"001"
+				},
+				"aux_qty":"0",
+				"batch_no":"1",
+				"id":"758026143428302848",
+				"kf_date":"2019-11-01",
+				"kf_period":12,
+				"kf_type":"2",
+				"material_entry":{
+					"id":"758026143428302848",
+					"name":"758026143428302848",
+					"number":"758026143428302848"
+				},
+				"qty":"2.0000000000",
+				"sp_entry":{
+					"id":"758026143428302848",
+					"name":"001库",
+					"number":"001"
+				},
+				"stock_entry":{
+					"id":"758026143428302848",
+					"name":"广州仓",
+					"number":"001"
+				},
+				"valid_aux_qty":"0",
+				"valid_date":"2020-11-01",
+				"valid_qty":"2.0000000000"
+			}
+		],
+		"total_page":3
+	},
+	"description":"success",
+	"errcode":0
+}
